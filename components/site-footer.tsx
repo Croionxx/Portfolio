@@ -63,21 +63,21 @@ export function SiteFooter() {
   };
 
   const linkClass =
-    "font-mono text-[10px] text-ink-secondary transition-colors duration-150 hover:text-ink-primary";
+    "font-mono text-xs text-ink-secondary transition-colors duration-150 ease-hairline hover:text-ink-primary";
 
   return (
     <footer className="border-t border-hairline bg-canvas">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-6 md:flex-row md:items-center md:justify-between md:px-8">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-8 md:flex-row md:items-center md:justify-between md:px-8">
         <div>
           <Link
             href="/"
-            className="font-mono text-xs text-ink-primary"
-            aria-label="Portfolio home"
+            className="font-mono text-xs tracking-wider text-ink-primary"
+            aria-label="Puneeth portfolio home"
           >
-            ~/portfolio
+            PUNEETH
           </Link>
-          <p className="mt-1 font-mono text-[9px] text-ink-muted">
-            Interactive Engineering Monograph
+          <p className="mt-1 font-mono text-[11px] text-ink-muted">
+            {siteConfig.profile.tagline}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-4">

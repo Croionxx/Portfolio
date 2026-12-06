@@ -1,46 +1,27 @@
 "use client";
 
-import { useState } from "react";
-import { EngineeringLedger } from "@/components/engineering-ledger";
 import { HeroBench } from "@/components/hero-bench";
+import { WorkShowcase } from "@/components/work-showcase";
+import { AboutSection } from "@/components/about-section";
 import { SiteFooter } from "@/components/site-footer";
 import { TopNav } from "@/components/top-nav";
 import { projects } from "@/lib/projects";
 
-const flagshipId =
-  projects.find((project) => project.isDefaultHero)?.id ?? projects[0].id;
+const flagshipProject =
+  projects.find((project) => project.isDefaultHero) ?? projects[0];
 
 export function PortfolioShell() {
-  const [activeProjectId, setActiveProjectId] = useState(flagshipId);
-  const [isInspectingProject, setIsInspectingProject] = useState(false);
-  const activeProject =
-    projects.find((project) => project.id === activeProjectId) ??
-    projects.find((project) => project.isDefaultHero) ??
-    projects[0];
-
-  function handleLoadInBench(projectId: string) {
-    setActiveProjectId(projectId);
-    setIsInspectingProject(true);
-  }
-
-  function handleBackToProfile() {
-    setActiveProjectId(flagshipId);
-    setIsInspectingProject(false);
-  }
-
   return (
     <>
       <TopNav />
       <main>
         <HeroBench
-          project={activeProject}
-          isInspectingProject={isInspectingProject}
-          onBackToProfile={handleBackToProfile}
+          project={flagshipProject}
+          isInspectingProject={false}
+          onBackToProfile={() => {}}
         />
-        <EngineeringLedger
-          activeProjectId={isInspectingProject ? activeProject.id : ""}
-          onLoadInBench={handleLoadInBench}
-        />
+        <WorkShowcase />
+        <AboutSection />
       </main>
       <SiteFooter />
     </>
