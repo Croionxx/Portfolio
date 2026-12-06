@@ -141,8 +141,6 @@ function makePart(
 ) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.copy(position);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
   parent.add(mesh);
   parts.push({
     mesh,
@@ -286,17 +284,21 @@ export function Viewport3D({ bench }: Viewport3DProps) {
   const descriptionId = useId();
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const explodeTextRef = useRef<HTMLSpanElement>(null);
-  const explodeRef = useRef(bench.defaultExplode);
+  const explodeRef = useRef(0);
   const [standInActive, setStandInActive] = useState(false);
   const [webglError, setWebglError] = useState(false);
-  const [isMobile, setIsMobile] = useState(true);
+  const [deviceMode, setDeviceMode] = useState<"pending" | "mobile" | "desktop">(
+    "pending",
+  );
   const [mobileActive, setMobileActive] = useState(false);
   const [posterAvailable, setPosterAvailable] = useState(true);
 
   useEffect(() => {
     const media = window.matchMedia("(pointer: coarse)");
     const updateDevice = () => {
-      setIsMobile(window.innerWidth < 768 || media.matches);
+      setDeviceMode(
+        window.innerWidth < 768 || media.matches ? "mobile" : "desktop",
+      );
     };
     updateDevice();
     window.addEventListener("resize", updateDevice);
@@ -307,7 +309,9 @@ export function Viewport3D({ bench }: Viewport3DProps) {
     };
   }, []);
 
-  const shouldMountWebGL = !isMobile || mobileActive;
+  const isMobile = deviceMode === "mobile";
+  const shouldMountWebGL =
+    deviceMode === "desktop" || (isMobile && mobileActive);
 
   useEffect(() => {
     if (!shouldMountWebGL || !canvasHostRef.current) return;
@@ -391,6 +395,8 @@ export function Viewport3D({ bench }: Viewport3DProps) {
         ONE: null,
         TWO: THREE.TOUCH.DOLLY_ROTATE,
       };
+      // OrbitControls sets touch-action: none; restore pan-y so 1-finger page scroll works.
+      renderer.domElement.style.touchAction = "pan-y";
     }
     controls.update();
 
@@ -406,49 +412,32 @@ export function Viewport3D({ bench }: Viewport3DProps) {
       targetRevealRadius = assemblyRadius * 0.42;
       sharedUniforms.uRimWidth.value = assemblyRadius * 0.02;
 
-      const originalMaterials = new Set<THREE.Material>();
-      for (const mesh of meshes) {
-        for (const material of Array.isArray(mesh.material)
-          ? mesh.material
-          : [mesh.material]) {
-          originalMaterials.add(material);
+      const clonedMaterials = new Map<THREE.Material, THREE.Material>();
+      const clonePatched = (source: THREE.Material) => {
+        let cloned = clonedMaterials.get(source);
+        if (!cloned) {
+          cloned = patchSolidMaterial(source.clone(), sharedUniforms);
+          clonedMaterials.set(source, cloned);
         }
-      }
+        return cloned;
+      };
 
       for (const mesh of meshes) {
         if (Array.isArray(mesh.material)) {
-          mesh.material = mesh.material.map((material) =>
-            patchSolidMaterial(material.clone(), sharedUniforms),
-          );
+          mesh.material = mesh.material.map(clonePatched);
         } else {
-          mesh.material = patchSolidMaterial(
-            mesh.material.clone(),
-            sharedUniforms,
-          );
+          mesh.material = clonePatched(mesh.material);
         }
 
         const wireMesh = new THREE.Mesh(mesh.geometry, wireMaterial);
         wireMesh.renderOrder = 2;
         wireMesh.raycast = () => {};
-        wireMesh.castShadow = false;
-        wireMesh.receiveShadow = false;
         mesh.add(wireMesh);
         solidMeshes.push(mesh);
       }
 
-      const activeMaterials = new Set<THREE.Material>();
-      scene.traverse((object) => {
-        if (!(object instanceof THREE.Mesh)) return;
-        for (const material of Array.isArray(object.material)
-          ? object.material
-          : [object.material]) {
-          activeMaterials.add(material);
-        }
-      });
-      for (const original of originalMaterials) {
-        if (!activeMaterials.has(original)) {
-          original.dispose();
-        }
+      for (const original of clonedMaterials.keys()) {
+        original.dispose();
       }
     };
 
@@ -461,10 +450,13 @@ export function Viewport3D({ bench }: Viewport3DProps) {
         if (object instanceof THREE.Mesh) meshes.push(object);
       });
 
+      const partBounds = new THREE.Box3();
+      const partCenter = new THREE.Vector3();
       for (const mesh of meshes) {
         scene.attach(mesh);
         const assembled = mesh.position.clone();
-        const radial = assembled.clone().sub(center);
+        partCenter.copy(partBounds.setFromObject(mesh).getCenter(partCenter));
+        const radial = partCenter.clone().sub(center);
         const axial = Math.sign(radial.x || 1) * 0.35;
         const direction = radial.lengthSq() > 0
           ? radial.normalize().multiplyScalar(0.3)
@@ -527,8 +519,16 @@ export function Viewport3D({ bench }: Viewport3DProps) {
       pointerInside = false;
     };
 
+    const handlePointerUp = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") {
+        pointerInside = false;
+      }
+    };
+
     renderer.domElement.addEventListener("pointermove", handlePointerMove);
     renderer.domElement.addEventListener("pointerleave", handlePointerLeave);
+    renderer.domElement.addEventListener("pointercancel", handlePointerLeave);
+    renderer.domElement.addEventListener("pointerup", handlePointerUp);
     window.addEventListener("scroll", syncScrollExplode, { passive: true });
 
     const resizeObserver = new ResizeObserver(() => {
@@ -652,6 +652,8 @@ export function Viewport3D({ bench }: Viewport3DProps) {
       window.removeEventListener("scroll", syncScrollExplode);
       renderer.domElement.removeEventListener("pointermove", handlePointerMove);
       renderer.domElement.removeEventListener("pointerleave", handlePointerLeave);
+      renderer.domElement.removeEventListener("pointercancel", handlePointerLeave);
+      renderer.domElement.removeEventListener("pointerup", handlePointerUp);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       controls.dispose();
@@ -678,12 +680,11 @@ export function Viewport3D({ bench }: Viewport3DProps) {
         <div ref={canvasHostRef} className="absolute inset-0" />
       ) : (
         <div className="absolute inset-0">
-          {posterAvailable && bench.posterPath ? (
+          {isMobile && posterAvailable && bench.posterPath ? (
             <Image
               src={bench.posterPath}
               alt="Dead-spindle hub assembly poster"
               fill
-              priority
               sizes="(max-width: 1024px) 100vw, 58vw"
               className="object-contain"
               onError={() => setPosterAvailable(false)}

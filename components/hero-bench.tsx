@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { ProjectEntry } from "@/lib/projects";
 import { siteConfig } from "@/lib/site";
 import { Viewport2D } from "@/components/viewport-2d";
@@ -19,6 +20,15 @@ export function HeroBench({
   const thermal = project.category === "THERMAL / CFD";
   const evidenceForMetric = (index: number) => project.evidence[index];
   const { profile } = siteConfig;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const wasInspectingRef = useRef(false);
+
+  useEffect(() => {
+    if (isInspectingProject || wasInspectingRef.current) {
+      headingRef.current?.focus({ preventScroll: true });
+    }
+    wasInspectingRef.current = isInspectingProject;
+  }, [isInspectingProject, project.id]);
 
   return (
     <section
@@ -56,7 +66,11 @@ export function HeroBench({
                 {project.category}
               </div>
 
-              <h1 className="max-w-xl text-2xl font-medium leading-tight tracking-tight text-ink-primary md:text-3xl">
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="max-w-xl text-2xl font-medium leading-tight tracking-tight text-ink-primary focus:outline-none md:text-3xl"
+              >
                 {project.title}
               </h1>
 
@@ -127,7 +141,11 @@ export function HeroBench({
                 <span>{profile.status}</span>
               </div>
 
-              <h1 className="max-w-xl text-2xl font-medium leading-tight tracking-tight text-ink-primary md:text-3xl">
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="max-w-xl text-2xl font-medium leading-tight tracking-tight text-ink-primary focus:outline-none md:text-3xl"
+              >
                 {profile.name}
               </h1>
 

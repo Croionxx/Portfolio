@@ -136,6 +136,7 @@ export function EngineeringLedger({
             01 / ENGINEERING LEDGER
           </h2>
           <div
+            role="group"
             className="flex flex-wrap gap-2"
             aria-label="Filter projects by category"
           >
