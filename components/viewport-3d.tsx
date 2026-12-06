@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import Image from "next/image";
 import * as THREE from "three";
 import { useEffect, useId, useRef, useState } from "react";
@@ -10,6 +11,9 @@ import type { BenchMedia } from "@/lib/projects";
 
 type Viewport3DProps = {
   bench: Extract<BenchMedia, { mode: "3d" }>;
+  trackRef?: React.RefObject<HTMLElement | null>;
+  stickyRef?: React.RefObject<HTMLElement | null>;
+  unframed?: boolean;
 };
 
 type ExplodableMesh = {
@@ -280,7 +284,14 @@ function TechnicalPoster() {
   );
 }
 
-export function Viewport3D({ bench }: Viewport3DProps) {
+export function Viewport3D({
+  bench,
+  trackRef,
+  stickyRef,
+  unframed = false,
+}: Viewport3DProps) {
+  void trackRef;
+  void stickyRef;
   const descriptionId = useId();
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const explodeTextRef = useRef<HTMLSpanElement>(null);
@@ -671,7 +682,11 @@ export function Viewport3D({ bench }: Viewport3DProps) {
       role="region"
       aria-label="Interactive 3D dead-spindle hub inspection bench"
       aria-describedby={descriptionId}
-      className="relative h-full min-h-[360px] overflow-hidden rounded-card border border-hairline bg-viewport md:min-h-0"
+      className={
+        unframed
+          ? "relative h-full w-full overflow-hidden bg-canvas"
+          : "relative h-full min-h-[360px] overflow-hidden rounded-card border border-hairline bg-viewport md:min-h-0"
+      }
     >
       <p id={descriptionId} className="sr-only">
         Interactive 3D CAD inspection stage. Scroll the page to explode the assembly, hover to reveal the spherical X-ray wireframe cutaway, and drag to orbit the camera.
