@@ -7,6 +7,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import {
+  CadAxisTriad,
+  GEAR_A_CENTER,
+  GEAR_A_TEETH,
+  GEAR_B_CENTER,
+  GEAR_B_TEETH,
+  MeshingGearsIcon,
+} from "@/components/cad-gizmo";
 import type { BenchMedia } from "@/lib/projects";
 
 type Viewport3DProps = {
@@ -32,6 +40,102 @@ type XRayUniforms = {
 const CANVAS_BG = "#0b0c0e";
 const RIM_COLOR_SRGB = new THREE.Vector3(34 / 255, 91 / 255, 255 / 255);
 const WIRE_COLOR_HEX = "#225bff";
+
+function createDatumPlanes(): THREE.Group {
+  const group = new THREE.Group();
+  const extent = 1.45;
+  const tick = 0.16;
+
+  const linePositions: number[] = [];
+  const pushSeg = (
+    x1: number,
+    y1: number,
+    z1: number,
+    x2: number,
+    y2: number,
+    z2: number,
+  ) => {
+    linePositions.push(x1, y1, z1, x2, y2, z2);
+  };
+
+  // XY plane (z = 0)
+  pushSeg(-extent, -extent, 0, extent, -extent, 0);
+  pushSeg(extent, -extent, 0, extent, extent, 0);
+  pushSeg(extent, extent, 0, -extent, extent, 0);
+  pushSeg(-extent, extent, 0, -extent, -extent, 0);
+  // XZ plane (y = 0)
+  pushSeg(-extent, 0, -extent, extent, 0, -extent);
+  pushSeg(extent, 0, -extent, extent, 0, extent);
+  pushSeg(extent, 0, extent, -extent, 0, extent);
+  pushSeg(-extent, 0, extent, -extent, 0, -extent);
+  // YZ plane (x = 0)
+  pushSeg(0, -extent, -extent, 0, extent, -extent);
+  pushSeg(0, extent, -extent, 0, extent, extent);
+  pushSeg(0, extent, extent, 0, -extent, extent);
+  pushSeg(0, -extent, extent, 0, -extent, -extent);
+
+  // Corner datum ticks on XZ plane
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      pushSeg(
+        sx * extent,
+        0,
+        sz * extent,
+        sx * (extent - tick),
+        0,
+        sz * extent,
+      );
+      pushSeg(
+        sx * extent,
+        0,
+        sz * extent,
+        sx * extent,
+        0,
+        sz * (extent - tick),
+      );
+    }
+  }
+
+  const frameGeometry = new THREE.BufferGeometry();
+  frameGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(linePositions, 3),
+  );
+  const frameMaterial = new THREE.LineBasicMaterial({
+    color: "#2e3340",
+    transparent: true,
+    opacity: 0.65,
+    depthWrite: false,
+  });
+  const frameLines = new THREE.LineSegments(frameGeometry, frameMaterial);
+  frameLines.raycast = () => {};
+  group.add(frameLines);
+
+  const planeGeometry = new THREE.PlaneGeometry(extent * 2, extent * 2);
+  const planeMaterial = new THREE.MeshBasicMaterial({
+    color: "#8a91a0",
+    transparent: true,
+    opacity: 0.025,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+
+  const xyFill = new THREE.Mesh(planeGeometry, planeMaterial);
+  xyFill.raycast = () => {};
+  group.add(xyFill);
+
+  const xzFill = new THREE.Mesh(planeGeometry, planeMaterial);
+  xzFill.rotation.x = Math.PI / 2;
+  xzFill.raycast = () => {};
+  group.add(xzFill);
+
+  const yzFill = new THREE.Mesh(planeGeometry, planeMaterial);
+  yzFill.rotation.y = Math.PI / 2;
+  yzFill.raycast = () => {};
+  group.add(yzFill);
+
+  return group;
+}
 
 function patchSolidMaterial(
   material: THREE.Material,
@@ -338,6 +442,9 @@ export function Viewport3D({
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const explodeValueRef = useRef<HTMLSpanElement>(null);
   const explodeTargetRef = useRef(0);
+  const gearARef = useRef<SVGGElement>(null);
+  const gearBRef = useRef<SVGGElement>(null);
+  const triadSvgRef = useRef<SVGSVGElement>(null);
   const [standInActive, setStandInActive] = useState(false);
   const [webglError, setWebglError] = useState(false);
   const [deviceMode, setDeviceMode] = useState<"pending" | "mobile" | "desktop">(
@@ -374,6 +481,24 @@ export function Viewport3D({
     let isVisible = true;
     let frameId = 0;
     let lastFormattedExplode = "";
+    let lastGearProgress = -1;
+    const lastQuat = new THREE.Quaternion(NaN, NaN, NaN, NaN);
+    const invQuat = new THREE.Quaternion();
+    const axisVec = new THREE.Vector3();
+    const triadSvg = triadSvgRef.current;
+    const triadEls = triadSvg
+      ? {
+          xLine: triadSvg.querySelector<SVGLineElement>('[data-triad-line="x"]'),
+          yLine: triadSvg.querySelector<SVGLineElement>('[data-triad-line="y"]'),
+          zLine: triadSvg.querySelector<SVGLineElement>('[data-triad-line="z"]'),
+          xDot: triadSvg.querySelector<SVGCircleElement>('[data-triad-dot="x"]'),
+          yDot: triadSvg.querySelector<SVGCircleElement>('[data-triad-dot="y"]'),
+          zDot: triadSvg.querySelector<SVGCircleElement>('[data-triad-dot="z"]'),
+          xText: triadSvg.querySelector<SVGTextElement>('[data-triad-text="x"]'),
+          yText: triadSvg.querySelector<SVGTextElement>('[data-triad-text="y"]'),
+          zText: triadSvg.querySelector<SVGTextElement>('[data-triad-text="z"]'),
+        }
+      : null;
     const parts: ExplodableMesh[] = [];
     const solidMeshes: THREE.Mesh[] = [];
 
@@ -422,6 +547,23 @@ export function Viewport3D({
         lastFormattedExplode = formatted;
         if (explodeValueRef.current) {
           explodeValueRef.current.textContent = formatted;
+        }
+      }
+      if (Math.abs(value - lastGearProgress) > 0.0005) {
+        lastGearProgress = value;
+        const degA = value * 360;
+        const degB = -value * 360 * (GEAR_A_TEETH / GEAR_B_TEETH);
+        if (gearARef.current) {
+          gearARef.current.setAttribute(
+            "transform",
+            `rotate(${degA.toFixed(2)} ${GEAR_A_CENTER.x} ${GEAR_A_CENTER.y})`,
+          );
+        }
+        if (gearBRef.current) {
+          gearBRef.current.setAttribute(
+            "transform",
+            `rotate(${degB.toFixed(2)} ${GEAR_B_CENTER.x} ${GEAR_B_CENTER.y})`,
+          );
         }
       }
     };
@@ -476,6 +618,9 @@ export function Viewport3D({
       mat.depthWrite = false;
     }
     scene.add(gridHelper);
+
+    const datumPlanes = createDatumPlanes();
+    scene.add(datumPlanes);
 
     const assemblyGroup = new THREE.Group();
     scene.add(assemblyGroup);
@@ -717,6 +862,50 @@ export function Viewport3D({
       }
 
       controls.update();
+
+      if (
+        Math.abs(camera.quaternion.x - lastQuat.x) > 1e-4 ||
+        Math.abs(camera.quaternion.y - lastQuat.y) > 1e-4 ||
+        Math.abs(camera.quaternion.z - lastQuat.z) > 1e-4 ||
+        Math.abs(camera.quaternion.w - lastQuat.w) > 1e-4
+      ) {
+        lastQuat.copy(camera.quaternion);
+        invQuat.copy(camera.quaternion).invert();
+
+        const syncAxis = (
+          ax: number,
+          ay: number,
+          az: number,
+          lineEl: SVGLineElement | null,
+          dotEl: SVGCircleElement | null,
+          textEl: SVGTextElement | null,
+        ) => {
+          axisVec.set(ax, ay, az).applyQuaternion(invQuat);
+          const x2 = (44 + axisVec.x * 24).toFixed(1);
+          const y2 = (44 - axisVec.y * 24).toFixed(1);
+          const tx = (44 + axisVec.x * 33).toFixed(1);
+          const ty = (44 - axisVec.y * 33).toFixed(1);
+          if (lineEl) {
+            lineEl.setAttribute("x2", x2);
+            lineEl.setAttribute("y2", y2);
+          }
+          if (dotEl) {
+            dotEl.setAttribute("cx", x2);
+            dotEl.setAttribute("cy", y2);
+          }
+          if (textEl) {
+            textEl.setAttribute("x", tx);
+            textEl.setAttribute("y", ty);
+          }
+        };
+
+        if (triadEls) {
+          syncAxis(1, 0, 0, triadEls.xLine, triadEls.xDot, triadEls.xText);
+          syncAxis(0, 1, 0, triadEls.yLine, triadEls.yDot, triadEls.yText);
+          syncAxis(0, 0, 1, triadEls.zLine, triadEls.zDot, triadEls.zText);
+        }
+      }
+
       renderer.render(scene, camera);
     };
 
@@ -769,6 +958,7 @@ export function Viewport3D({
       dracoLoader.dispose();
       gridHelper.geometry.dispose();
       for (const mat of gridMaterials) mat.dispose();
+      disposeObject(datumPlanes);
       disposeObject(scene);
       wireMaterial.dispose();
       renderer.dispose();
@@ -839,11 +1029,14 @@ export function Viewport3D({
         </button>
       )}
 
+      {shouldMountWebGL && <CadAxisTriad svgRef={triadSvgRef} />}
+
       {shouldMountWebGL && (
         <div
           data-telemetry-hud
-          className="pointer-events-none absolute bottom-8 right-5 z-20 hidden items-center gap-2 rounded-pill border border-hairline bg-surface px-3.5 py-2 font-mono text-[10px] text-ink-secondary md:right-10 md:flex"
+          className="pointer-events-none absolute bottom-8 right-5 z-20 hidden items-center gap-2.5 rounded-pill border border-hairline bg-surface px-3.5 py-1.5 font-mono text-[10px] text-ink-secondary md:right-10 md:flex"
         >
+          <MeshingGearsIcon gearARef={gearARef} gearBRef={gearBRef} />
           <span className="whitespace-nowrap tabular-nums text-ink-primary">
             EXPLODE <span ref={explodeValueRef}>0.00</span>
           </span>
