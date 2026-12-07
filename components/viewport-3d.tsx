@@ -22,15 +22,7 @@ type ExplodableMesh = {
   exploded: THREE.Vector3;
 };
 
-type XRayUniforms = {
-  uCursorWorld: { value: THREE.Vector3 };
-  uRevealRadius: { value: number };
-  uRimWidth: { value: number };
-  uRimColor: { value: THREE.Color };
-};
-
-const viewportColor = "#0e1015";
-const rimColorHex = "#225bff";
+const CANVAS_BG = "#0b0c0e";
 
 function disposeObject(root: THREE.Object3D) {
   const geometries = new Set<THREE.BufferGeometry>();
@@ -38,11 +30,21 @@ function disposeObject(root: THREE.Object3D) {
   const textures = new Set<THREE.Texture>();
 
   root.traverse((object) => {
-    if (!(object instanceof THREE.Mesh)) return;
-    geometries.add(object.geometry);
-    for (const material of Array.isArray(object.material)
+    if (
+      !(object instanceof THREE.Mesh) &&
+      !(object instanceof THREE.Line) &&
+      !(object instanceof THREE.Points)
+    ) {
+      return;
+    }
+    if (object.geometry) {
+      geometries.add(object.geometry);
+    }
+    const mats = Array.isArray(object.material)
       ? object.material
-      : [object.material]) {
+      : [object.material];
+    for (const material of mats) {
+      if (!material) continue;
       materials.add(material);
       for (const value of Object.values(material)) {
         if (value instanceof THREE.Texture) textures.add(value);
@@ -53,86 +55,6 @@ function disposeObject(root: THREE.Object3D) {
   for (const texture of textures) texture.dispose();
   for (const material of materials) material.dispose();
   for (const geometry of geometries) geometry.dispose();
-}
-
-function patchSolidMaterial(
-  material: THREE.Material,
-  uniforms: XRayUniforms,
-): THREE.Material {
-  material.customProgramCacheKey = () => "xray-cutout-v1";
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uCursorWorld = uniforms.uCursorWorld;
-    shader.uniforms.uRevealRadius = uniforms.uRevealRadius;
-    shader.uniforms.uRimWidth = uniforms.uRimWidth;
-    shader.uniforms.uRimColor = uniforms.uRimColor;
-
-    shader.vertexShader = `varying vec3 vWorldPos;\n${shader.vertexShader}`.replace(
-      "#include <project_vertex>",
-      `#include <project_vertex>
-       vec4 xrayWorldPos = vec4(transformed, 1.0);
-       #ifdef USE_INSTANCING
-         xrayWorldPos = instanceMatrix * xrayWorldPos;
-       #endif
-       xrayWorldPos = modelMatrix * xrayWorldPos;
-       vWorldPos = xrayWorldPos.xyz;`,
-    );
-
-    shader.fragmentShader = `varying vec3 vWorldPos;
-uniform vec3 uCursorWorld;
-uniform float uRevealRadius;
-uniform float uRimWidth;
-uniform vec3 uRimColor;\n${shader.fragmentShader}`
-      .replace(
-        "#include <clipping_planes_fragment>",
-        `#include <clipping_planes_fragment>
-         float xrayDist = distance(vWorldPos, uCursorWorld);
-         if (xrayDist < uRevealRadius) discard;`,
-      )
-      .replace(
-        "#include <colorspace_fragment>",
-        `if (uRevealRadius > 0.0005) {
-           float xrayRim = (1.0 - smoothstep(0.0, max(uRimWidth, 0.0001), abs(xrayDist - uRevealRadius))) * smoothstep(0.0005, 0.01, uRevealRadius);
-           gl_FragColor.rgb = mix(gl_FragColor.rgb, uRimColor, xrayRim);
-         }
-         #include <colorspace_fragment>`,
-      );
-  };
-  material.needsUpdate = true;
-  return material;
-}
-
-function createWireframeMaterial(uniforms: XRayUniforms) {
-  return new THREE.ShaderMaterial({
-    wireframe: true,
-    transparent: true,
-    depthWrite: false,
-    uniforms: {
-      uCursorWorld: uniforms.uCursorWorld,
-      uRevealRadius: uniforms.uRevealRadius,
-      uRimColor: uniforms.uRimColor,
-    },
-    vertexShader: `
-      varying vec3 vWorldPos;
-      void main() {
-        vec4 xrayWorldPos = modelMatrix * vec4(position, 1.0);
-        vWorldPos = xrayWorldPos.xyz;
-        gl_Position = projectionMatrix * viewMatrix * xrayWorldPos;
-      }
-    `,
-    fragmentShader: `
-      varying vec3 vWorldPos;
-      uniform vec3 uCursorWorld;
-      uniform float uRevealRadius;
-      uniform vec3 uRimColor;
-      void main() {
-        if (uRevealRadius <= 0.0005 || distance(vWorldPos, uCursorWorld) > uRevealRadius) {
-          discard;
-        }
-        gl_FragColor = vec4(uRimColor, 0.9);
-        #include <colorspace_fragment>
-      }
-    `,
-  });
 }
 
 function makePart(
@@ -154,10 +76,7 @@ function makePart(
   return mesh;
 }
 
-function createStandIn(scene: THREE.Scene, parts: ExplodableMesh[]) {
-  const assembly = new THREE.Group();
-  scene.add(assembly);
-
+function createStandIn(assembly: THREE.Group, parts: ExplodableMesh[]) {
   const steel = new THREE.MeshStandardMaterial({
     color: "#b7bcc4",
     metalness: 0.82,
@@ -256,8 +175,6 @@ function createStandIn(scene: THREE.Scene, parts: ExplodableMesh[]) {
     );
     bolt.rotation.copy(rotateToX);
   }
-
-  return assembly;
 }
 
 function TechnicalPoster() {
@@ -270,16 +187,53 @@ function TechnicalPoster() {
       fill="none"
     >
       <defs>
-        <pattern id="poster-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+        <pattern
+          id="poster-grid"
+          width="40"
+          height="40"
+          patternUnits="userSpaceOnUse"
+        >
           <path d="M40 0H0V40" stroke="currentColor" strokeOpacity=".12" />
         </pattern>
       </defs>
       <rect width="800" height="520" fill="url(#poster-grid)" />
-      <ellipse cx="400" cy="260" rx="182" ry="116" stroke="currentColor" strokeOpacity=".35" />
-      <ellipse cx="400" cy="260" rx="151" ry="94" stroke="currentColor" strokeOpacity=".6" />
-      <ellipse cx="400" cy="260" rx="122" ry="72" stroke="currentColor" strokeOpacity=".35" />
-      <path d="M218 260h364M400 144v232M258 188l284 144m0-144L258 332" stroke="currentColor" strokeOpacity=".23" strokeDasharray="5 8" />
-      <circle cx="400" cy="260" r="13" stroke="currentColor" strokeOpacity=".7" />
+      <ellipse
+        cx="400"
+        cy="260"
+        rx="182"
+        ry="116"
+        stroke="currentColor"
+        strokeOpacity=".35"
+      />
+      <ellipse
+        cx="400"
+        cy="260"
+        rx="151"
+        ry="94"
+        stroke="currentColor"
+        strokeOpacity=".6"
+      />
+      <ellipse
+        cx="400"
+        cy="260"
+        rx="122"
+        ry="72"
+        stroke="currentColor"
+        strokeOpacity=".35"
+      />
+      <path
+        d="M218 260h364M400 144v232M258 188l284 144m0-144L258 332"
+        stroke="currentColor"
+        strokeOpacity=".23"
+        strokeDasharray="5 8"
+      />
+      <circle
+        cx="400"
+        cy="260"
+        r="13"
+        stroke="currentColor"
+        strokeOpacity=".7"
+      />
     </svg>
   );
 }
@@ -290,12 +244,10 @@ export function Viewport3D({
   stickyRef,
   unframed = false,
 }: Viewport3DProps) {
-  void trackRef;
-  void stickyRef;
   const descriptionId = useId();
   const canvasHostRef = useRef<HTMLDivElement>(null);
-  const explodeTextRef = useRef<HTMLSpanElement>(null);
-  const explodeRef = useRef(0);
+  const explodeValueRef = useRef<HTMLSpanElement>(null);
+  const explodeTargetRef = useRef(0);
   const [standInActive, setStandInActive] = useState(false);
   const [webglError, setWebglError] = useState(false);
   const [deviceMode, setDeviceMode] = useState<"pending" | "mobile" | "desktop">(
@@ -331,42 +283,50 @@ export function Viewport3D({
     let active = true;
     let isVisible = true;
     let frameId = 0;
-    let lastExplodeLabel = "";
+    let lastFormattedExplode = "";
     const parts: ExplodableMesh[] = [];
-    const solidMeshes: THREE.Mesh[] = [];
 
-    const sharedUniforms: XRayUniforms = {
-      uCursorWorld: { value: new THREE.Vector3() },
-      uRevealRadius: { value: 0.0 },
-      uRimWidth: { value: 0.02 },
-      uRimColor: { value: new THREE.Color(rimColorHex) },
+    const reducedMotionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+
+    const syncScrollTarget = () => {
+      const track = trackRef?.current;
+      const sticky = stickyRef?.current;
+      if (!track || !sticky) {
+        explodeTargetRef.current = 0;
+        return;
+      }
+      const stickyTop = parseFloat(getComputedStyle(sticky).top) || 0;
+      const range = track.offsetHeight - sticky.offsetHeight;
+      const target =
+        range > 1
+          ? Math.min(
+              1,
+              Math.max(
+                0,
+                (stickyTop - track.getBoundingClientRect().top) / range,
+              ),
+            )
+          : 0;
+      explodeTargetRef.current = target;
     };
-    const wireMaterial = createWireframeMaterial(sharedUniforms);
-
-    const assemblyCenter = new THREE.Vector3();
-    let assemblyRadius = 0.5;
-    let targetRevealRadius = assemblyRadius * 0.42;
-
-    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncScrollExplode = () => {
-      explodeRef.current = Math.min(1, Math.max(0, window.scrollY / 200));
-    };
-    syncScrollExplode();
-    let currentExplode = explodeRef.current;
+    syncScrollTarget();
+    let current = explodeTargetRef.current;
 
     const updateExplodeHud = (value: number) => {
-      const nextLabel = `EXPLODE ${value.toFixed(2)}`;
-      if (nextLabel !== lastExplodeLabel) {
-        lastExplodeLabel = nextLabel;
-        if (explodeTextRef.current) {
-          explodeTextRef.current.textContent = nextLabel;
+      const formatted = value.toFixed(2);
+      if (formatted !== lastFormattedExplode) {
+        lastFormattedExplode = formatted;
+        if (explodeValueRef.current) {
+          explodeValueRef.current.textContent = formatted;
         }
       }
     };
-    updateExplodeHud(currentExplode);
+    updateExplodeHud(current);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(viewportColor);
+    scene.background = new THREE.Color(CANVAS_BG);
 
     const width = Math.max(host.clientWidth, 1);
     const height = Math.max(host.clientHeight, 1);
@@ -377,24 +337,44 @@ export function Viewport3D({
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     } catch {
-      wireMaterial.dispose();
-      disposeObject(scene);
       window.setTimeout(() => setWebglError(true), 0);
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(viewportColor);
+    renderer.setClearColor(CANVAS_BG, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.setSize(width, height);
     host.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight("#f2f4f8", "#343b45", 2.25));
-    const keyLight = new THREE.DirectionalLight("#ffffff", 3);
+    // Studio key, fill, and rim lighting
+    scene.add(new THREE.HemisphereLight("#f2f4f8", "#1b1e26", 1.35));
+    const keyLight = new THREE.DirectionalLight("#ffffff", 2.6);
     keyLight.position.set(4, 6, 5);
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight("#aeb8c7", 1.25);
-    fillLight.position.set(-5, 1, -3);
+
+    const fillLight = new THREE.DirectionalLight("#9aa4b4", 1.1);
+    fillLight.position.set(-5, 2, -3);
     scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight("#dbe4f3", 1.65);
+    rimLight.position.set(-3, 4, -6);
+    scene.add(rimLight);
+
+    // Subtle monochrome floor grid
+    const gridHelper = new THREE.GridHelper(12, 24, 0x2e3340, 0x1b1e26);
+    gridHelper.position.y = -1.28;
+    const gridMaterials = Array.isArray(gridHelper.material)
+      ? gridHelper.material
+      : [gridHelper.material];
+    for (const mat of gridMaterials) {
+      mat.transparent = true;
+      mat.opacity = 0.28;
+      mat.depthWrite = false;
+    }
+    scene.add(gridHelper);
+
+    const assemblyGroup = new THREE.Group();
+    scene.add(assemblyGroup);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableZoom = false;
@@ -406,49 +386,14 @@ export function Viewport3D({
         ONE: null,
         TWO: THREE.TOUCH.DOLLY_ROTATE,
       };
-      // OrbitControls sets touch-action: none; restore pan-y so 1-finger page scroll works.
-      renderer.domElement.style.touchAction = "pan-y";
     }
     controls.update();
 
-    const setupXRayForAssembly = (root: THREE.Object3D, meshes: THREE.Mesh[]) => {
+    const positionGridBelow = (root: THREE.Object3D) => {
       root.updateMatrixWorld(true);
-      const bounds = new THREE.Box3();
-      for (const mesh of meshes) {
-        bounds.expandByObject(mesh);
-      }
-      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-      assemblyRadius = Math.max(sphere.radius, 0.5);
-      assemblyCenter.copy(sphere.center);
-      targetRevealRadius = assemblyRadius * 0.42;
-      sharedUniforms.uRimWidth.value = assemblyRadius * 0.02;
-
-      const clonedMaterials = new Map<THREE.Material, THREE.Material>();
-      const clonePatched = (source: THREE.Material) => {
-        let cloned = clonedMaterials.get(source);
-        if (!cloned) {
-          cloned = patchSolidMaterial(source.clone(), sharedUniforms);
-          clonedMaterials.set(source, cloned);
-        }
-        return cloned;
-      };
-
-      for (const mesh of meshes) {
-        if (Array.isArray(mesh.material)) {
-          mesh.material = mesh.material.map(clonePatched);
-        } else {
-          mesh.material = clonePatched(mesh.material);
-        }
-
-        const wireMesh = new THREE.Mesh(mesh.geometry, wireMaterial);
-        wireMesh.renderOrder = 2;
-        wireMesh.raycast = () => {};
-        mesh.add(wireMesh);
-        solidMeshes.push(mesh);
-      }
-
-      for (const original of clonedMaterials.keys()) {
-        original.dispose();
+      const bounds = new THREE.Box3().setFromObject(root);
+      if (!bounds.isEmpty()) {
+        gridHelper.position.y = Math.min(-1.28, bounds.min.y - 0.26);
       }
     };
 
@@ -464,19 +409,20 @@ export function Viewport3D({
       const partBounds = new THREE.Box3();
       const partCenter = new THREE.Vector3();
       for (const mesh of meshes) {
-        scene.attach(mesh);
+        assemblyGroup.attach(mesh);
         const assembled = mesh.position.clone();
         partCenter.copy(partBounds.setFromObject(mesh).getCenter(partCenter));
         const radial = partCenter.clone().sub(center);
         const axial = Math.sign(radial.x || 1) * 0.35;
-        const direction = radial.lengthSq() > 0
-          ? radial.normalize().multiplyScalar(0.3)
-          : new THREE.Vector3(0, 0.3, 0);
+        const direction =
+          radial.lengthSq() > 0
+            ? radial.normalize().multiplyScalar(0.3)
+            : new THREE.Vector3(0, 0.3, 0);
         const exploded = assembled.clone().add(direction);
         exploded.x += axial;
         parts.push({ mesh, assembled, exploded });
       }
-      setupXRayForAssembly(scene, meshes);
+      positionGridBelow(assemblyGroup);
     };
 
     const dracoLoader = new DRACOLoader();
@@ -492,66 +438,35 @@ export function Viewport3D({
           return;
         }
         setStandInActive(false);
-        scene.add(gltf.scene);
+        assemblyGroup.add(gltf.scene);
         registerModelMeshes(gltf.scene);
       },
       undefined,
       () => {
         dracoLoader.dispose();
         if (!active) return;
-        const assembly = createStandIn(scene, parts);
-        setupXRayForAssembly(
-          assembly,
-          parts.map((part) => part.mesh),
-        );
+        createStandIn(assemblyGroup, parts);
+        positionGridBelow(assemblyGroup);
         setStandInActive(true);
       },
     );
 
-    let pointerInside = false;
-    const pointerNdc = new THREE.Vector2();
-    const raycaster = new THREE.Raycaster();
-    const fallbackPlane = new THREE.Plane();
-    const cameraNormal = new THREE.Vector3();
-    const hitPoint = new THREE.Vector3();
-    const planeHit = new THREE.Vector3();
-
-    const handlePointerMove = (event: PointerEvent) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      pointerNdc.set(
-        ((event.clientX - rect.left) / rect.width) * 2 - 1,
-        -((event.clientY - rect.top) / rect.height) * 2 + 1,
-      );
-      pointerInside = true;
-    };
-
-    const handlePointerLeave = () => {
-      pointerInside = false;
-    };
-
-    const handlePointerUp = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") {
-        pointerInside = false;
-      }
-    };
-
-    renderer.domElement.addEventListener("pointermove", handlePointerMove);
-    renderer.domElement.addEventListener("pointerleave", handlePointerLeave);
-    renderer.domElement.addEventListener("pointercancel", handlePointerLeave);
-    renderer.domElement.addEventListener("pointerup", handlePointerUp);
-    window.addEventListener("scroll", syncScrollExplode, { passive: true });
-
-    const resizeObserver = new ResizeObserver(() => {
+    const handleResize = () => {
+      syncScrollTarget();
       if (!host.clientWidth || !host.clientHeight) return;
       camera.aspect = host.clientWidth / host.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(host.clientWidth, host.clientHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    });
+    };
+
+    window.addEventListener("scroll", syncScrollTarget, { passive: true });
+    window.addEventListener("resize", handleResize);
+
+    const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(host);
 
-    let lastTime = performance.now();
+    let prev = performance.now();
     const animate = (now: number) => {
       if (!active || !isVisible) {
         frameId = 0;
@@ -559,16 +474,17 @@ export function Viewport3D({
       }
       frameId = window.requestAnimationFrame(animate);
 
-      const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
-      lastTime = now;
-      const reducedMotion = reducedMotionQuery.matches;
+      const dt = Math.min(Math.max((now - prev) / 1000, 0), 0.1);
+      prev = now;
+      const target = explodeTargetRef.current;
 
-      if (reducedMotion) {
-        currentExplode = explodeRef.current;
+      if (reducedMotionQuery.matches) {
+        current = target;
       } else {
-        currentExplode += (explodeRef.current - currentExplode) * 0.12;
-        if (Math.abs(explodeRef.current - currentExplode) < 0.0005) {
-          currentExplode = explodeRef.current;
+        const k = 1 - Math.exp(-dt * 8);
+        current += (target - current) * k;
+        if (Math.abs(target - current) < 0.0005) {
+          current = target;
         }
       }
 
@@ -576,53 +492,11 @@ export function Viewport3D({
         part.mesh.position.lerpVectors(
           part.assembled,
           part.exploded,
-          currentExplode,
+          current,
         );
       }
-      if (parts.length > 0) {
-        scene.updateMatrixWorld();
-      }
-      updateExplodeHud(currentExplode);
-
-      let hasHit = false;
-      if (pointerInside && solidMeshes.length > 0) {
-        raycaster.setFromCamera(pointerNdc, camera);
-        const hits = raycaster.intersectObjects(solidMeshes, false);
-        if (hits.length > 0) {
-          hitPoint.copy(hits[0].point);
-          hasHit = true;
-        } else {
-          camera.getWorldDirection(cameraNormal);
-          fallbackPlane.setFromNormalAndCoplanarPoint(cameraNormal, assemblyCenter);
-          if (raycaster.ray.intersectPlane(fallbackPlane, planeHit) !== null) {
-            hitPoint.copy(planeHit);
-            hasHit = true;
-          }
-        }
-      }
-
-      const targetRadius = pointerInside && hasHit ? targetRevealRadius : 0.0;
-      if (reducedMotion) {
-        if (hasHit) sharedUniforms.uCursorWorld.value.copy(hitPoint);
-        sharedUniforms.uRevealRadius.value = targetRadius;
-      } else {
-        const cursorAlpha = 1 - Math.exp(-18 * dt);
-        const radiusAlpha = 1 - Math.exp(-14 * dt);
-        if (hasHit) {
-          if (sharedUniforms.uRevealRadius.value < 0.001) {
-            sharedUniforms.uCursorWorld.value.copy(hitPoint);
-          } else {
-            sharedUniforms.uCursorWorld.value.lerp(hitPoint, cursorAlpha);
-          }
-        }
-        sharedUniforms.uRevealRadius.value +=
-          (targetRadius - sharedUniforms.uRevealRadius.value) * radiusAlpha;
-        if (
-          Math.abs(targetRadius - sharedUniforms.uRevealRadius.value) < 0.0005
-        ) {
-          sharedUniforms.uRevealRadius.value = targetRadius;
-        }
-      }
+      assemblyGroup.rotation.y = current * 0.6;
+      updateExplodeHud(current);
 
       controls.update();
       renderer.render(scene, camera);
@@ -630,7 +504,7 @@ export function Viewport3D({
 
     const startLoop = () => {
       if (!active || !isVisible || frameId !== 0) return;
-      lastTime = performance.now();
+      prev = performance.now();
       frameId = window.requestAnimationFrame(animate);
     };
 
@@ -660,27 +534,29 @@ export function Viewport3D({
     return () => {
       active = false;
       stopLoop();
-      window.removeEventListener("scroll", syncScrollExplode);
-      renderer.domElement.removeEventListener("pointermove", handlePointerMove);
-      renderer.domElement.removeEventListener("pointerleave", handlePointerLeave);
-      renderer.domElement.removeEventListener("pointercancel", handlePointerLeave);
-      renderer.domElement.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("scroll", syncScrollTarget);
+      window.removeEventListener("resize", handleResize);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       controls.dispose();
       dracoLoader.dispose();
+      gridHelper.geometry.dispose();
+      for (const mat of gridMaterials) mat.dispose();
       disposeObject(scene);
-      wireMaterial.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [bench.glbPath, isMobile, shouldMountWebGL]);
+  }, [bench.glbPath, isMobile, shouldMountWebGL, stickyRef, trackRef]);
+
+  const regionAriaLabel = standInActive
+    ? "Interactive 3D placeholder hub geometry"
+    : "Interactive 3D dead-spindle hub";
 
   return (
     <div
       role="region"
-      aria-label="Interactive 3D dead-spindle hub inspection bench"
+      aria-label={regionAriaLabel}
       aria-describedby={descriptionId}
       className={
         unframed
@@ -689,8 +565,10 @@ export function Viewport3D({
       }
     >
       <p id={descriptionId} className="sr-only">
-        Interactive 3D CAD inspection stage. Scroll the page to explode the assembly, hover to reveal the spherical X-ray wireframe cutaway, and drag to orbit the camera.
+        Interactive 3D CAD inspection stage. Scroll the page to explode and
+        rotate the assembly, and drag to orbit the camera.
       </p>
+
       {shouldMountWebGL ? (
         <div ref={canvasHostRef} className="absolute inset-0" />
       ) : (
@@ -700,7 +578,7 @@ export function Viewport3D({
               src={bench.posterPath}
               alt="Dead-spindle hub assembly poster"
               fill
-              sizes="(max-width: 1024px) 100vw, 58vw"
+              sizes="100vw"
               className="object-contain"
               onError={() => setPosterAvailable(false)}
             />
@@ -709,13 +587,15 @@ export function Viewport3D({
           )}
         </div>
       )}
+
       {shouldMountWebGL && standInActive && (
-        <div className="pointer-events-none absolute left-4 top-4 rounded-pill border border-hairline bg-surface px-3 py-1.5 font-mono text-[10px] text-ink-secondary">
+        <div className="pointer-events-none absolute left-4 top-4 z-20 rounded-pill border border-hairline bg-surface px-3 py-1.5 font-mono text-[10px] text-ink-secondary">
           STAND-IN GEOMETRY · AWAITING GLB
         </div>
       )}
+
       {shouldMountWebGL && webglError && (
-        <div className="pointer-events-none absolute inset-x-4 top-16 border border-hairline bg-surface px-4 py-3 font-mono text-xs text-ink-secondary">
+        <div className="pointer-events-none absolute inset-x-4 top-16 z-20 border border-hairline bg-surface px-4 py-3 font-mono text-xs text-ink-secondary">
           WebGL is unavailable in this browser.
         </div>
       )}
@@ -723,24 +603,23 @@ export function Viewport3D({
       {isMobile && (
         <button
           type="button"
-          onClick={() => setMobileActive((active) => !active)}
-          className="absolute right-4 top-4 rounded-pill border border-hairline bg-surface px-3 py-2 font-mono text-[10px] text-ink-primary transition-colors duration-150 hover:border-cobalt"
+          onClick={() => setMobileActive((prevActive) => !prevActive)}
+          className="absolute right-4 top-4 z-20 rounded-pill border border-hairline bg-surface px-3 py-2 font-mono text-[10px] text-ink-primary transition-colors duration-150 ease-hairline hover:border-cobalt"
         >
           {mobileActive ? "Close 3D" : "Tap to Inspect 3D"}
         </button>
       )}
 
       {shouldMountWebGL && (
-        <div className="pointer-events-none absolute bottom-4 left-1/2 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-pill border border-hairline bg-surface px-3.5 py-2 font-mono text-[9px] text-ink-secondary sm:gap-3 sm:px-4 sm:text-[10px]">
-          <span
-            ref={explodeTextRef}
-            className="whitespace-nowrap tabular-nums text-ink-primary"
-          >
-            EXPLODE 0.00
+        <div
+          data-telemetry-hud
+          className="pointer-events-none absolute bottom-8 right-5 z-20 hidden items-center gap-2 rounded-pill border border-hairline bg-surface px-3.5 py-2 font-mono text-[10px] text-ink-secondary md:right-10 md:flex"
+        >
+          <span className="whitespace-nowrap tabular-nums text-ink-primary">
+            EXPLODE <span ref={explodeValueRef}>0.00</span>
           </span>
-          <span aria-hidden="true" className="h-3 w-px bg-hairline" />
-          <span className="truncate whitespace-nowrap">
-            HOVER X-RAY · SCROLL EXPLODE · DRAG ORBIT
+          <span className="whitespace-nowrap">
+            · SCROLL · HOVER X-RAY · DRAG ORBIT
           </span>
         </div>
       )}
