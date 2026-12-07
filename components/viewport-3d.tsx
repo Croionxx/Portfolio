@@ -22,7 +22,97 @@ type ExplodableMesh = {
   exploded: THREE.Vector3;
 };
 
+type XRayUniforms = {
+  uCursorWorld: { value: THREE.Vector3 };
+  uRevealRadius: { value: number };
+  uRimWidth: { value: number };
+  uRimColor: { value: THREE.Vector3 };
+};
+
 const CANVAS_BG = "#0b0c0e";
+const RIM_COLOR_SRGB = new THREE.Vector3(34 / 255, 91 / 255, 255 / 255);
+const WIRE_COLOR_HEX = "#225bff";
+
+function patchSolidMaterial(
+  material: THREE.Material,
+  uniforms: XRayUniforms,
+): THREE.Material {
+  material.customProgramCacheKey = () => "xray-cutout-v1";
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uCursorWorld = uniforms.uCursorWorld;
+    shader.uniforms.uRevealRadius = uniforms.uRevealRadius;
+    shader.uniforms.uRimWidth = uniforms.uRimWidth;
+    shader.uniforms.uRimColor = uniforms.uRimColor;
+
+    shader.vertexShader = `varying vec3 vWorldPos;\n${shader.vertexShader}`.replace(
+      "#include <project_vertex>",
+      `#include <project_vertex>
+       #ifdef USE_INSTANCING
+         vec4 wp = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
+       #else
+         vec4 wp = modelMatrix * vec4(transformed, 1.0);
+       #endif
+       vWorldPos = wp.xyz;`,
+    );
+
+    shader.fragmentShader = `varying vec3 vWorldPos;
+uniform vec3 uCursorWorld;
+uniform float uRevealRadius;
+uniform float uRimWidth;
+uniform vec3 uRimColor;\n${shader.fragmentShader}`
+      .replace(
+        "#include <clipping_planes_fragment>",
+        `#include <clipping_planes_fragment>
+         if (uRevealRadius > 0.001) {
+           float d = distance(vWorldPos, uCursorWorld);
+           if (d < uRevealRadius) discard;
+         }`,
+      )
+      .replace(
+        "#include <colorspace_fragment>",
+        `#include <colorspace_fragment>
+         if (uRevealRadius > 0.001 && abs(distance(vWorldPos, uCursorWorld) - uRevealRadius) < uRimWidth) {
+           gl_FragColor.rgb = uRimColor;
+         }`,
+      );
+  };
+  material.needsUpdate = true;
+  return material;
+}
+
+function createWireframeMaterial(uniforms: XRayUniforms) {
+  return new THREE.ShaderMaterial({
+    wireframe: true,
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uCursorWorld: uniforms.uCursorWorld,
+      uRevealRadius: uniforms.uRevealRadius,
+      uWireColor: { value: new THREE.Color(WIRE_COLOR_HEX) },
+    },
+    vertexShader: `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vWorldPos;
+      uniform vec3 uCursorWorld;
+      uniform float uRevealRadius;
+      uniform vec3 uWireColor;
+      void main() {
+        float d = distance(vWorldPos, uCursorWorld);
+        if (uRevealRadius <= 0.001 || d > uRevealRadius) discard;
+        gl_FragColor = vec4(uWireColor, 0.9);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
 
 function disposeObject(root: THREE.Object3D) {
   const geometries = new Set<THREE.BufferGeometry>();
@@ -285,6 +375,18 @@ export function Viewport3D({
     let frameId = 0;
     let lastFormattedExplode = "";
     const parts: ExplodableMesh[] = [];
+    const solidMeshes: THREE.Mesh[] = [];
+
+    const sharedUniforms: XRayUniforms = {
+      uCursorWorld: { value: new THREE.Vector3() },
+      uRevealRadius: { value: 0.0 },
+      uRimWidth: { value: 0.025 },
+      uRimColor: { value: RIM_COLOR_SRGB.clone() },
+    };
+    const wireMaterial = createWireframeMaterial(sharedUniforms);
+    const assemblyCenter = new THREE.Vector3();
+    let assemblyRadius = 0.5;
+    let targetRevealRadius = assemblyRadius * 0.42;
 
     const reducedMotionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -337,6 +439,8 @@ export function Viewport3D({
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     } catch {
+      wireMaterial.dispose();
+      disposeObject(scene);
       window.setTimeout(() => setWebglError(true), 0);
       return;
     }
@@ -397,6 +501,45 @@ export function Viewport3D({
       }
     };
 
+    const setupXRayForAssembly = (root: THREE.Object3D, meshes: THREE.Mesh[]) => {
+      root.updateMatrixWorld(true);
+      const sphere = new THREE.Box3()
+        .setFromObject(root)
+        .getBoundingSphere(new THREE.Sphere());
+      assemblyRadius = Math.max(sphere.radius, 0.5);
+      assemblyCenter.copy(sphere.center);
+      targetRevealRadius = assemblyRadius * 0.42;
+      sharedUniforms.uRimWidth.value = assemblyRadius * 0.025;
+
+      const clonedMaterials = new Map<THREE.Material, THREE.Material>();
+      const clonePatched = (source: THREE.Material) => {
+        let cloned = clonedMaterials.get(source);
+        if (!cloned) {
+          cloned = patchSolidMaterial(source.clone(), sharedUniforms);
+          clonedMaterials.set(source, cloned);
+        }
+        return cloned;
+      };
+
+      for (const mesh of meshes) {
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map(clonePatched);
+        } else {
+          mesh.material = clonePatched(mesh.material);
+        }
+
+        const wireMesh = new THREE.Mesh(mesh.geometry, wireMaterial);
+        wireMesh.renderOrder = 2;
+        wireMesh.raycast = () => {};
+        mesh.add(wireMesh);
+        solidMeshes.push(mesh);
+      }
+
+      for (const original of clonedMaterials.keys()) {
+        original.dispose();
+      }
+    };
+
     const registerModelMeshes = (model: THREE.Object3D) => {
       model.updateMatrixWorld(true);
       const bounds = new THREE.Box3().setFromObject(model);
@@ -423,6 +566,7 @@ export function Viewport3D({
         parts.push({ mesh, assembled, exploded });
       }
       positionGridBelow(assemblyGroup);
+      setupXRayForAssembly(assemblyGroup, meshes);
     };
 
     const dracoLoader = new DRACOLoader();
@@ -447,9 +591,39 @@ export function Viewport3D({
         if (!active) return;
         createStandIn(assemblyGroup, parts);
         positionGridBelow(assemblyGroup);
+        setupXRayForAssembly(
+          assemblyGroup,
+          parts.map((part) => part.mesh),
+        );
         setStandInActive(true);
       },
     );
+
+    let pointerInside = false;
+    const pointerNdc = new THREE.Vector2();
+    const raycaster = new THREE.Raycaster();
+    const fallbackPlane = new THREE.Plane();
+    const cameraNormal = new THREE.Vector3();
+    const hitPoint = new THREE.Vector3();
+    const planeHit = new THREE.Vector3();
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      pointerNdc.set(
+        ((event.clientX - rect.left) / rect.width) * 2 - 1,
+        -((event.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      pointerInside = true;
+    };
+
+    const handlePointerLeave = () => {
+      pointerInside = false;
+    };
+
+    renderer.domElement.addEventListener("pointermove", handlePointerMove);
+    renderer.domElement.addEventListener("pointerleave", handlePointerLeave);
+    renderer.domElement.addEventListener("pointercancel", handlePointerLeave);
 
     const handleResize = () => {
       syncScrollTarget();
@@ -496,7 +670,51 @@ export function Viewport3D({
         );
       }
       assemblyGroup.rotation.y = current * 0.6;
+      assemblyGroup.updateMatrixWorld(true);
       updateExplodeHud(current);
+
+      let hasHit = false;
+      if (pointerInside && solidMeshes.length > 0) {
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(solidMeshes, false);
+        if (hits.length > 0) {
+          hitPoint.copy(hits[0].point);
+          hasHit = true;
+        } else {
+          camera.getWorldDirection(cameraNormal);
+          fallbackPlane.setFromNormalAndCoplanarPoint(
+            cameraNormal,
+            assemblyCenter,
+          );
+          if (raycaster.ray.intersectPlane(fallbackPlane, planeHit) !== null) {
+            hitPoint.copy(planeHit);
+            hasHit = true;
+          }
+        }
+      }
+
+      const targetRadius = pointerInside && hasHit ? targetRevealRadius : 0.0;
+      if (reducedMotionQuery.matches) {
+        if (hasHit) sharedUniforms.uCursorWorld.value.copy(hitPoint);
+        sharedUniforms.uRevealRadius.value = targetRadius;
+      } else {
+        const k = 1 - Math.exp(-dt * 8);
+        if (hasHit) {
+          if (sharedUniforms.uRevealRadius.value <= 0.001) {
+            sharedUniforms.uCursorWorld.value.copy(hitPoint);
+          } else {
+            sharedUniforms.uCursorWorld.value.lerp(hitPoint, k);
+          }
+        }
+        sharedUniforms.uRevealRadius.value +=
+          (targetRadius - sharedUniforms.uRevealRadius.value) * k;
+        if (
+          targetRadius === 0 &&
+          sharedUniforms.uRevealRadius.value < 0.0005
+        ) {
+          sharedUniforms.uRevealRadius.value = 0.0;
+        }
+      }
 
       controls.update();
       renderer.render(scene, camera);
@@ -536,6 +754,15 @@ export function Viewport3D({
       stopLoop();
       window.removeEventListener("scroll", syncScrollTarget);
       window.removeEventListener("resize", handleResize);
+      renderer.domElement.removeEventListener("pointermove", handlePointerMove);
+      renderer.domElement.removeEventListener(
+        "pointerleave",
+        handlePointerLeave,
+      );
+      renderer.domElement.removeEventListener(
+        "pointercancel",
+        handlePointerLeave,
+      );
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       controls.dispose();
@@ -543,6 +770,7 @@ export function Viewport3D({
       gridHelper.geometry.dispose();
       for (const mat of gridMaterials) mat.dispose();
       disposeObject(scene);
+      wireMaterial.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();
@@ -566,7 +794,8 @@ export function Viewport3D({
     >
       <p id={descriptionId} className="sr-only">
         Interactive 3D CAD inspection stage. Scroll the page to explode and
-        rotate the assembly, and drag to orbit the camera.
+        rotate the assembly, hover to reveal the spherical X-ray wireframe
+        cutaway, and drag to orbit the camera.
       </p>
 
       {shouldMountWebGL ? (
