@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ProjectVisual } from "@/components/project-visuals";
+import { HairlineCardMedia } from "@/components/hairline-card-media";
 import type {
   FilterCategory,
   ProjectCategory,
@@ -142,11 +142,7 @@ export function WorkShowcase() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {visibleProjects.map((project) => {
-            const has2DImage =
-              project.bench.mode === "2d" && Boolean(project.bench.imagePath);
-
-            return (
+          {visibleProjects.map((project) => (
               <button
                 key={project.id}
                 type="button"
@@ -154,19 +150,7 @@ export function WorkShowcase() {
                 onClick={(e) => handleOpenProject(project, e.currentTarget)}
                 className="group flex flex-col overflow-hidden rounded-card border border-hairline bg-surface text-left transition-colors duration-150 ease-hairline hover:border-ink-secondary"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-hairline bg-viewport">
-                  {has2DImage && project.bench.mode === "2d" ? (
-                    <Image
-                      src={project.bench.imagePath}
-                      alt={project.bench.alt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <ProjectVisual category={project.category} />
-                  )}
-                </div>
+                <HairlineCardMedia project={project} />
 
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5 md:p-6">
                   <div>
@@ -216,8 +200,7 @@ export function WorkShowcase() {
                   )}
                 </div>
               </button>
-            );
-          })}
+          ))}
         </div>
       </div>
 
@@ -266,6 +249,18 @@ export function WorkShowcase() {
                 Close
               </button>
             </div>
+
+            {selectedProject.cardImage && (
+              <div className="relative mt-5 aspect-[16/10] w-full overflow-hidden rounded-card border border-hairline bg-viewport">
+                <Image
+                  src={selectedProject.cardImage.src}
+                  alt={selectedProject.cardImage.alt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 42rem"
+                  className="object-cover"
+                />
+              </div>
+            )}
 
             <p className="mt-5 text-sm leading-6 text-ink-secondary">
               {selectedProject.summary}

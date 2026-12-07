@@ -29,6 +29,12 @@ export type EvidenceLink = {
   verified: boolean;
 };
 
+export type CardImage = {
+  src: string;
+  alt: string;
+  sourceNote: string;
+};
+
 export type ProjectEntry = {
   id: string;
   index: "01" | "02" | "03" | "04";
@@ -43,6 +49,7 @@ export type ProjectEntry = {
   summary: string;
   evidence: EvidenceLink[];
   bench: BenchMedia;
+  cardImage?: CardImage;
   isDefaultHero?: boolean;
 };
 
@@ -63,6 +70,11 @@ export const projects: ProjectEntry[] = [
       alt: "LPBF interstitial battery cold plate visualization",
       caption: "2D visualization pending",
       telemetryLabel: "LPBF / BATTERY COLD PLATE",
+    },
+    cardImage: {
+      src: "/projects/01-cold-plate.webp",
+      alt: "3x4 Option D LPBF battery cold plate module and dual-plenum interstitial manifold CAD assembly",
+      sourceNote: "interstitial_btms/cad_exports/cad_preview_case2_module_3x4.png",
     },
   },
   {
@@ -88,6 +100,11 @@ export const projects: ProjectEntry[] = [
       triangleBudget: 49_999,
       defaultExplode: 0,
       partCount: 0,
+    },
+    cardImage: {
+      src: "/projects/02-dead-spindle-hub.webp",
+      alt: "EV kart rear axle, 4-bolt wheel hubs, brake rotor, and 43T sprocket SolidWorks CAD render",
+      sourceNote: "Axle/figures/axle_render.jpg",
     },
     isDefaultHero: true,
   },
@@ -127,6 +144,11 @@ export const projects: ProjectEntry[] = [
       alt: "THE 500-GRAM BET visualization",
       caption: "2D visualization pending",
       telemetryLabel: "DETERMINISTIC WEBGL PIPELINE",
+    },
+    cardImage: {
+      src: "/projects/04-500-gram-bet.webp",
+      alt: "NSGA-II multi-objective Pareto frontier balancing coil active mass, cold-crank margin, and temperature rise",
+      sourceNote: "tvs/presentation/stills/det_visual_07.png",
     },
   },
 ];
