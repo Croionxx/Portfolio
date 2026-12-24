@@ -1,5 +1,7 @@
 import type React from "react";
 
+export type CameraPreset = "iso" | "front" | "top" | "side";
+
 function buildSpurGearPath(
   cx: number,
   cy: number,
@@ -57,98 +59,147 @@ const GEAR_B_PATH = buildSpurGearPath(
   10,
 );
 
+const PRESET_OPTIONS: { id: CameraPreset; label: string }[] = [
+  { id: "iso", label: "ISO" },
+  { id: "front", label: "FRONT" },
+  { id: "top", label: "TOP" },
+  { id: "side", label: "SIDE" },
+];
+
 export function CadAxisTriad({
   svgRef,
+  activePreset,
+  onSelectPreset,
 }: {
   svgRef: React.RefObject<SVGSVGElement | null>;
+  activePreset?: CameraPreset | null;
+  onSelectPreset?: (preset: CameraPreset) => void;
 }) {
   return (
     <div
       data-cad-triad
-      aria-hidden="true"
-      className="pointer-events-none absolute right-5 top-4 z-20 hidden rounded-full border border-hairline bg-surface p-1 md:right-10 md:block"
+      className="absolute right-5 top-4 z-20 hidden flex-col items-end gap-2 md:right-10 md:flex"
     >
-      <svg ref={svgRef} aria-hidden="true" width="80" height="80" viewBox="0 0 88 88" className="block">
-        <circle
-          cx="44"
-          cy="44"
-          r="39"
-          fill="none"
-          stroke="#23262f"
-          strokeWidth="1"
-          strokeDasharray="2 3"
-        />
-        <line
-          data-triad-line="x"
-          x1="44"
-          y1="44"
-          x2="68"
-          y2="44"
-          stroke="#f97316"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <line
-          data-triad-line="y"
-          x1="44"
-          y1="44"
-          x2="44"
-          y2="20"
-          stroke="#8a91a0"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <line
-          data-triad-line="z"
-          x1="44"
-          y1="44"
-          x2="30"
-          y2="58"
-          stroke="#225bff"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <circle cx="44" cy="44" r="2" fill="#f2f4f8" />
-        <circle data-triad-dot="x" cx="68" cy="44" r="2.2" fill="#f97316" />
-        <circle data-triad-dot="y" cx="44" cy="20" r="2.2" fill="#8a91a0" />
-        <circle data-triad-dot="z" cx="30" cy="58" r="2.2" fill="#225bff" />
-        <text
-          data-triad-text="x"
-          x="76"
-          y="44"
-          fill="#f2f4f8"
-          fontSize="9"
-          fontFamily="monospace"
-          textAnchor="middle"
-          dominantBaseline="central"
+      <div
+        aria-hidden="true"
+        className="pointer-events-none rounded-full border border-hairline bg-surface/95 p-1"
+      >
+        <svg
+          ref={svgRef}
+          aria-hidden="true"
+          width="80"
+          height="80"
+          viewBox="0 0 88 88"
+          className="block"
         >
-          X
-        </text>
-        <text
-          data-triad-text="y"
-          x="44"
-          y="12"
-          fill="#f2f4f8"
-          fontSize="9"
-          fontFamily="monospace"
-          textAnchor="middle"
-          dominantBaseline="central"
+          <circle
+            cx="44"
+            cy="44"
+            r="39"
+            fill="none"
+            stroke="#23262f"
+            strokeWidth="1"
+            strokeDasharray="2 3"
+          />
+          <line
+            data-triad-line="x"
+            x1="44"
+            y1="44"
+            x2="68"
+            y2="44"
+            stroke="#f97316"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <line
+            data-triad-line="y"
+            x1="44"
+            y1="44"
+            x2="44"
+            y2="20"
+            stroke="#8a91a0"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <line
+            data-triad-line="z"
+            x1="44"
+            y1="44"
+            x2="30"
+            y2="58"
+            stroke="#225bff"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <circle cx="44" cy="44" r="2" fill="#f2f4f8" />
+          <circle data-triad-dot="x" cx="68" cy="44" r="2.2" fill="#f97316" />
+          <circle data-triad-dot="y" cx="44" cy="20" r="2.2" fill="#8a91a0" />
+          <circle data-triad-dot="z" cx="30" cy="58" r="2.2" fill="#225bff" />
+          <text
+            data-triad-text="x"
+            x="76"
+            y="44"
+            fill="#f2f4f8"
+            fontSize="9"
+            fontFamily="monospace"
+            textAnchor="middle"
+            dominantBaseline="central"
+          >
+            X
+          </text>
+          <text
+            data-triad-text="y"
+            x="44"
+            y="12"
+            fill="#f2f4f8"
+            fontSize="9"
+            fontFamily="monospace"
+            textAnchor="middle"
+            dominantBaseline="central"
+          >
+            Y
+          </text>
+          <text
+            data-triad-text="z"
+            x="23"
+            y="65"
+            fill="#f2f4f8"
+            fontSize="9"
+            fontFamily="monospace"
+            textAnchor="middle"
+            dominantBaseline="central"
+          >
+            Z
+          </text>
+        </svg>
+      </div>
+
+      {onSelectPreset && (
+        <div
+          role="group"
+          aria-label="3D camera view presets"
+          className="flex items-center gap-1 rounded-pill border border-hairline bg-surface/95 p-1"
         >
-          Y
-        </text>
-        <text
-          data-triad-text="z"
-          x="23"
-          y="65"
-          fill="#f2f4f8"
-          fontSize="9"
-          fontFamily="monospace"
-          textAnchor="middle"
-          dominantBaseline="central"
-        >
-          Z
-        </text>
-      </svg>
+          {PRESET_OPTIONS.map((opt) => {
+            const active = activePreset === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSelectPreset(opt.id)}
+                className={`rounded-pill px-2 py-0.5 font-mono text-[9px] tracking-wider transition-colors duration-150 ease-hairline ${
+                  active
+                    ? "bg-cobalt text-ink-primary"
+                    : "text-ink-secondary hover:text-ink-primary"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

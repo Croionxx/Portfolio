@@ -50,6 +50,9 @@ export function HairlineCardMedia({ project }: { project: ProjectEntry }) {
 
   const thermal = project.category === "THERMAL / CFD";
   const accentLineClass = thermal ? "bg-thermal" : "bg-cobalt";
+  const bracketHoverClass = thermal
+    ? "group-hover:border-thermal/80"
+    : "group-hover:border-cobalt/80";
   const fallbackImageSrc =
     project.bench.mode === "2d" && project.bench.imagePath
       ? project.bench.imagePath
@@ -146,22 +149,32 @@ export function HairlineCardMedia({ project }: { project: ProjectEntry }) {
         )}
       </div>
 
+      {/* Plate index stamp */}
+      <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-pill border border-hairline bg-surface/95 px-2.5 py-0.5 font-mono text-[10px] tabular-nums text-ink-secondary">
+        <span>FIG {project.index}</span>
+        {project.bench.mode === "3d" && (
+          <span className="border-l border-hairline pl-1.5 text-cobalt">
+            3D
+          </span>
+        )}
+      </div>
+
       {/* Hairline optical corner brackets */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-2.5 top-2.5 h-2.5 w-2.5 border-l border-t border-hairline"
+        className={`pointer-events-none absolute left-2.5 top-2.5 h-2.5 w-2.5 border-l border-t border-hairline transition-colors duration-150 ${bracketHoverClass}`}
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 border-r border-t border-hairline"
+        className={`pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 border-r border-t border-hairline transition-colors duration-150 ${bracketHoverClass}`}
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-2.5 left-2.5 h-2.5 w-2.5 border-b border-l border-hairline"
+        className={`pointer-events-none absolute bottom-2.5 left-2.5 h-2.5 w-2.5 border-b border-l border-hairline transition-colors duration-150 ${bracketHoverClass}`}
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-2.5 right-2.5 h-2.5 w-2.5 border-b border-r border-hairline"
+        className={`pointer-events-none absolute bottom-2.5 right-2.5 h-2.5 w-2.5 border-b border-r border-hairline transition-colors duration-150 ${bracketHoverClass}`}
       />
 
       {/* Top and left datum tick marks */}
@@ -204,7 +217,7 @@ export function HairlineCardMedia({ project }: { project: ProjectEntry }) {
           data-optic-reticle={project.index}
           className={`absolute left-0 top-0 -ml-1 -mt-1 h-2 w-2 rounded-full ${accentLineClass}`}
         />
-        <div className="absolute bottom-3 right-3 rounded-pill border border-hairline bg-surface px-2.5 py-1 font-mono text-[10px] tabular-nums text-ink-primary">
+        <div className="absolute bottom-3 right-3 rounded-pill border border-hairline bg-surface/95 px-2.5 py-1 font-mono text-[10px] tabular-nums text-ink-primary">
           <span ref={coordsRef} data-optic-coords={project.index}>
             X 0.50 · Y 0.50
           </span>
