@@ -1,0 +1,163 @@
+\documentclass[10pt,a4paper]{article}
+
+\newif\ifpublic
+\publictrue
+
+\usepackage[a4paper,top=9mm,bottom=9mm,left=12.5mm,right=12.5mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{NotoSans}[
+  Extension=.ttf,
+  UprightFont=*-Regular,
+  BoldFont=*-Bold,
+  ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic,
+  Scale=0.89
+]
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{RGB}{20,65,115}
+\definecolor{muted}{RGB}{85,85,85}
+\definecolor{rulegray}{RGB}{180,190,200}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=accent,
+  linkcolor=accent,
+  pdfauthor={},
+  pdftitle={Puneeth D. Shetty - Engineering CV},
+  pdfsubject={},
+  pdfkeywords={},
+  pdfcreator={},
+  pdfproducer={}
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\newcommand{\ressection}[1]{%
+  \vspace{4.5pt}%
+  {\large\bfseries\color{accent}\MakeUppercase{#1}}\\[-2pt]%
+  {\color{rulegray}\rule{\linewidth}{0.7pt}}\vspace{2pt}%
+}
+
+\newcommand{\entryhead}[4]{%
+  \vspace{2pt}%
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \textbf{#1} \textcolor{muted}{\textbar\ #2} & \textit{\small\color{muted}#3}
+  \end{tabularx}%
+  \ifx&#4&\else\\[-1pt]{\small\textit{\color{muted}#4}}\fi%
+  \vspace{1pt}%
+}
+
+\newcommand{\projhead}[3]{%
+  \vspace{1.8pt}%
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \textbf{#1} \textcolor{muted}{\textbar\ \textit{\small #2}} & \textit{\small\color{muted}#3}
+  \end{tabularx}\vspace{1pt}%
+}
+
+\newenvironment{reslist}{%
+  \begin{list}{\textcolor{accent}{\tiny$\blacksquare$}}{%
+    \setlength{\leftmargin}{11pt}%
+    \setlength{\itemsep}{0.8pt}%
+    \setlength{\parsep}{0pt}%
+    \setlength{\topsep}{1pt}%
+    \setlength{\partopsep}{0pt}%
+  }\small
+}{\end{list}}
+
+\begin{document}
+
+% ==================== HEADER ====================
+\begin{center}
+  {\LARGE\bfseries\color{accent} Puneeth D. Shetty}\\[2pt]
+  {\small\textbf{Dual-Degree Engineering Undergraduate (Class of 2028)} \textcolor{muted}{\textbar\ Multiphysics Simulation, EV Structures \& Embedded Control}}\\[2.5pt]
+  {\small\color{muted}
+    Kozhikode, Kerala, India \;\textbar\;
+    % Phone number intentionally omitted from public repository.
+    \href{mailto:puneethdshetty06@proton.me}{puneethdshetty06@proton.me} \;\textbar\;
+    \href{https://linkedin.com/in/puneethds}{linkedin.com/in/puneethds} \;\textbar\;
+    \href{https://github.com/Croionxx}{github.com/Croionxx}
+  }
+\end{center}
+\vspace{-3pt}
+
+% ==================== EDUCATION ====================
+\ressection{Education}
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+  \textbf{National Institute of Technology Calicut} \textcolor{muted}{--- B.Tech, Mechanical Engineering \textbar\ \textbf{CGPA: 8.84/10}} & \textit{\small\color{muted}Aug 2024 -- May 2028 (Exp.)} \\[1.5pt]
+  \textbf{Indian Institute of Technology Madras} \textcolor{muted}{--- B.S., Electronic Systems (Online) \textbar\ \textbf{CGPA: 8.0/10}} & \textit{\small\color{muted}Aug 2024 -- 2028 (Exp.)}
+\end{tabularx}
+
+% ==================== PUBLICATIONS ====================
+\ressection{Publications}
+\begin{reslist}
+  \item \textbf{P. D. Shetty}, A. Garg, N. P. Long, H. H. Pham, J. Kim, K. Wei, ``Two-stage cGAN-ridge surrogate for battery cold plate topology design,'' \textit{Applied Thermal Engineering} (Elsevier), Vol. 308, Part 2, Art. 133314, Nov. 2026. \textbf{Published (First Author).} \href{https://doi.org/10.1016/j.applthermaleng.2026.133314}{doi:10.1016/j.applthermaleng.2026.133314}
+  \item U. K. B., \textbf{P. D. Shetty}, S. Balrugi, P. Dutta, ``Shape Memory Unit for Natural Light Following via Elastic Response,'' \textit{Proc. ASME IMECE-India}, 2026. \textbf{Accepted (Co-Author).}
+\end{reslist}
+
+% ==================== EXPERIENCE ====================
+\ressection{Experience \& Research}
+
+\entryhead{Team Unwired --- NIT Calicut Motorsport}{Structures \& Vehicle Integration Head}{Sep 2025 -- Present}{}
+\begin{reslist}
+  \item Oversee chassis (7) and powertrain (5) integration across a 25-member motorsport team; engineered a Simscape Multibody design-space mapper for an ATVC electric Baja ATV ($\sim$297 kg, 5 kW PMSM, 48 V 120 Ah NMC) and a MATLAB quasi-static kart lap-time simulator.
+  \item Executed \textbf{8 ANSYS Explicit Dynamics} spaceframe crash simulations pinpointing 3 critical weld nodes and reducing peak von Mises stress by \textbf{18\%}; built 14-DOF vehicle-dynamics models (\texttt{baja\_l0\_bicycle.slx}, \textbf{15/15 passing tests}), automated ASTM E1049-85 rainflow counting, and fabricated 50+ structural components to $\pm 0.5$ mm tolerance.
+\end{reslist}
+
+\entryhead{Battery Thermal Management System (BTMS) Research}{Undergraduate Researcher (Remote)}{Jan 2025 -- Present}{Advisors: Prof. A. Garg (XJTLU), Prof. J. Kim (CNU) \textbar\ NIT Calicut}
+\begin{reslist}
+  \item Built the COMSOL laminar CHT ($\text{Re} \le 200$, Brinkman SIMP) pipeline and FiLM-conditioned U-Net cGAN generating $256\times256$ $[\theta, T, p]$ fields in \textbf{35 ms} ($\sim$25,000$\times$ speedup over 15--20 min COMSOL solves), achieving \textbf{0.704} topology IoU, \textbf{0.692} temperature SSIM, and \textbf{80.3\%} connected path validity (57/71 holdout cases).
+  \item Built a Stage-2 Ridge ranker ($<$1 ms, 11 physics features) screening 20 candidates in $<$1 s with Spearman $\rho = 0.761\text{--}0.830$ ($R^2 = 0.311\text{--}0.607$); explicitly documented $\Delta P$ prediction failure ($R^2 = -0.009$) to retain full COMSOL CFD verification for the top 2--3 designs.
+\end{reslist}
+
+\entryhead{Passive Shape-Memory Alloy (SMA) Solar Tracker}{Undergraduate Researcher}{Dec 2025 -- Present}{Advisor: Prof. P. Dutta \textbar\ NIT Calicut}
+\begin{reslist}
+  \item Co-developed a zero-power dual-axis Nitinol SMA solar tracker with a coupled MATLAB thermal-mechanical Brinson solver, reproducing \textbf{4.5\%} recoverable shape-memory strain experimentally (\textit{ASME IMECE-India 2026}).
+\end{reslist}
+
+% ==================== PROJECTS ====================
+\ressection{Selected Engineering Projects}
+
+\projhead{\href{https://github.com/Croionxx/Esp32-Mini-Drone}{ESP32-C3 Deterministic Flight Controller Firmware}}{Embedded C++, ESP32-C3, MPU6050, BLHeli\_S}{2026}
+\begin{reslist}
+  \item Built dependency-free C++ firmware running a hardware-timer-driven \textbf{500 Hz} single-loop cascade PID controller (no user RTOS tasks), MPU6050 complementary filter ($\alpha = 0.98$), 1000--2000 $\mu$s ESC PWM mixing, Wi-Fi UDP link, and fail-safe arm/disarm logic.
+\end{reslist}
+
+\projhead{Spark Ignition Multi-Physics Digital Twin}{Python, SciPy Radau, NSGA-II, 5-Domain ODE}{2026}
+\begin{reslist}
+  \item Coupled 5-domain ignition simulator ($\sim$\textbf{5.2 ms/cycle}, $<$0.03\% energy-balance residual, \textbf{91 passing tests}) with NSGA-II optimization, projecting a \textbf{40.1\%} assembly mass cut (320 g to 191.8 g) and \textbf{5.57$\times$} cold-crank margin ($-20\,^\circ$C, 350 RPM, 8.0 V).
+\end{reslist}
+
+\projhead{\href{https://github.com/Croionxx/Wavefront-construction}{SH-WFS Optical Turbulence Pipeline (ISRO BAH 2026)}}{C + OpenMP, Python, Makefile}{2026}
+\begin{reslist}
+  \item Built a 4-stage optical turbulence pipeline pairing multi-threaded C + OpenMP centroiding kernels (CoG, T-CoG, W-CoG) with Python synthetic wavefront generation and microlens-array slope reconstruction.
+\end{reslist}
+
+\projhead{\href{https://github.com/Croionxx/Leg_prosthetic}{Actuated Post-Operative Knee Brace (PS04)}}{C++, MATLAB, Fusion 360 STEP, KiCad}{2026}
+\begin{reslist}
+  \item Engineered a wearable torque-limited BLDC + COTS gearbox + polycentric linkage drivetrain with manual safety release, MATLAB kinematic sizing, C++ angle/safety firmware, schematics, and full STEP assembly.
+\end{reslist}
+
+\projhead{\href{https://github.com/Croionxx/solidworks-weldments-extraction-addin}{SOLIDWORKS Tube Manufacturing Automation Add-in}}{C\# / .NET 4.7.2, SOLIDWORKS COM API}{2026}
+\begin{reslist}
+  \item Built a native COM API add-in traversing assembly trees, stamping \texttt{TubeNumber} properties, and exporting tube cut lists (.xlsx), weldment BOMs (.xlsx), and tube bend sheets (.pdf).
+\end{reslist}
+
+% ==================== TECHNICAL SKILLS ====================
+\ressection{Technical Skills}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+  \textbf{Thermal, CFD \& FEA:} & COMSOL Multiphysics (CHT, Brinkman Topology Optimization), ANSYS (Fluent, Explicit Dynamics, Static Structural), OpenFOAM, CalculiX, NASA CEA, Finite-Difference / Finite-Volume Modeling. \\[1pt]
+  \textbf{CAD \& Vehicle Dynamics:} & SolidWorks (Weldments, BOM Automation, C\# COM API), Fusion 360, Simscape Multibody, Spaceframe Fabrication ($\pm 0.5$ mm), ASTM E1049-85 Rainflow Fatigue, DfAM. \\[1pt]
+  \textbf{Embedded \& Electronics:} & Embedded C/C++, STM32, ESP32-C3, Hardware Timers/Interrupts, I2C/SPI/UART, BLHeli\_S PWM, Wi-Fi/UDP, BLE, MC34063 Boost Converters, LTspice, KiCad, Verilog, C + OpenMP. \\[1pt]
+  \textbf{Scientific Computing:} & Python (PyTorch, scikit-learn, NumPy, SciPy, Streamlit), MATLAB/Simulink, C\# (.NET 4.7.2), FiLM U-Net cGANs, NSGA-II / MILP, Git, Linux CLI, LaTeX.
+\end{tabularx}
+
+\end{document}

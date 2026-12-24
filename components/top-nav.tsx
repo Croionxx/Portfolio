@@ -25,14 +25,16 @@ export function TopNav() {
           <a className={linkClass} href="#about">
             About
           </a>
-          <a
-            className={linkClass}
-            href={siteConfig.resumePath}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Resume.pdf
-          </a>
+          {siteConfig.resumePath && (
+            <a
+              className={linkClass}
+              href={siteConfig.resumePath}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Resume.pdf
+            </a>
+          )}
           <a
             className={linkClass}
             href={siteConfig.githubUrl}

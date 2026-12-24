@@ -68,7 +68,7 @@ export function CadAxisTriad({
       aria-hidden="true"
       className="pointer-events-none absolute right-5 top-4 z-20 hidden rounded-full border border-hairline bg-surface p-1 md:right-10 md:block"
     >
-      <svg ref={svgRef} width="80" height="80" viewBox="0 0 88 88" className="block">
+      <svg ref={svgRef} aria-hidden="true" width="80" height="80" viewBox="0 0 88 88" className="block">
         <circle
           cx="44"
           cy="44"

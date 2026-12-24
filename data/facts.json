@@ -1,0 +1,189 @@
+{
+  "identity": {
+    "name": "Puneeth D. Shetty",
+    "handle": "Croionxx",
+    "emailParts": ["puneethdshetty06", "proton.me"],
+    "siteUrl": "https://croionxx.github.io/portfolio",
+    "githubUrl": "https://github.com/Croionxx",
+    "linkedinUrl": "https://linkedin.com/in/puneethds",
+    "location": "Kozhikode, Kerala, India"
+  },
+  "education": {
+    "nitc": {
+      "institution": "National Institute of Technology Calicut",
+      "short": "NIT Calicut",
+      "degree": "B.Tech, Mechanical Engineering",
+      "cgpa": "8.84/10",
+      "graduation": "May 2028 (Exp.)"
+    },
+    "iitm": {
+      "institution": "Indian Institute of Technology Madras",
+      "short": "IIT Madras",
+      "degree": "B.S., Electronic Systems",
+      "cgpa": "8.0/10",
+      "graduation": "2028 (Exp.)"
+    }
+  },
+  "competitionResults": null,
+  "publications": [
+    {
+      "id": "ate-2026",
+      "status": "Published",
+      "role": "First Author",
+      "authors": "P. D. Shetty, A. Garg, N. P. Long, H. H. Pham, J. Kim, K. Wei",
+      "title": "Two-stage cGAN-ridge surrogate for battery cold plate topology design",
+      "venue": "Applied Thermal Engineering (Elsevier)",
+      "volume": "Vol. 308, Part 2",
+      "article": "Art. 133314",
+      "date": "Nov. 2026",
+      "doi": "10.1016/j.applthermaleng.2026.133314",
+      "url": "https://doi.org/10.1016/j.applthermaleng.2026.133314"
+    },
+    {
+      "id": "asme-imece-india-2026",
+      "status": "Accepted",
+      "role": "Co-Author",
+      "authors": "U. K. B., P. D. Shetty, S. Balrugi, P. Dutta",
+      "title": "Shape Memory Unit for Natural Light Following via Elastic Response",
+      "venue": "Proc. ASME IMECE-India",
+      "date": "2026"
+    }
+  ],
+  "projects": {
+    "01": {
+      "id": "btms-cold-plate-surrogate",
+      "title": "BTMS Cold Plate Topology Surrogate",
+      "category": "THERMAL / CFD",
+      "metrics": {
+        "inferenceMs": "35 ms",
+        "speedup": "~25,000×",
+        "baselineCfd": "15–20 min",
+        "reynoldsMax": "Re <= 200",
+        "gridResolution": "256×256",
+        "iou": "0.704",
+        "ssim": "0.692",
+        "validPathsPct": "80.3%",
+        "validPathsRatio": "57/71",
+        "disconnectedPct": "19.7%",
+        "ridgeInference": "<1 ms",
+        "ridgeFeatures": "11",
+        "screenedCandidates": "20",
+        "screenTime": "<1 s",
+        "cvFolds": "5-fold CV",
+        "cvSeeds": "3",
+        "spearmanRho": "0.761–0.830",
+        "ridgeR2": "0.311–0.607",
+        "deltaPR2": "-0.009",
+        "topComsolVerify": "2–3"
+      }
+    },
+    "02": {
+      "id": "dead-spindle-hub-ev-kart-baja",
+      "title": "Dead-Spindle Hub, EV Kart & E-Baja Kinematics",
+      "category": "CHASSIS & CAD",
+      "metrics": {
+        "chassisTeam": "7",
+        "powertrainTeam": "5",
+        "totalTeam": "25",
+        "crashSims": "8",
+        "weldNodes": "3",
+        "stressReduction": "-18%",
+        "dof": "14-DOF",
+        "passingTests": "15/15",
+        "tolerance": "±0.5 mm",
+        "fabricatedParts": "50+",
+        "atvcMass": "297 kg",
+        "pmsmPower": "5 kW",
+        "batteryPack": "48 V 120 Ah",
+        "gearboxRatio": "1:8",
+        "fatigueStandard": "ASTM E1049-85"
+      }
+    },
+    "03": {
+      "id": "esp32-c3-flight-controller",
+      "title": "ESP32-C3 Deterministic Flight Controller",
+      "category": "EMBEDDED & CONTROL",
+      "metrics": {
+        "loopHz": "500 Hz",
+        "imuFilter": "α = 0.98",
+        "pwmRange": "1000–2000 µs",
+        "escRating": "5–10 A",
+        "telemetryHz": "1 Hz"
+      }
+    },
+    "04": {
+      "id": "spark-ignition-digital-twin",
+      "title": "Spark Ignition Multi-Physics Digital Twin",
+      "category": "SCI-COMPUTING",
+      "metrics": {
+        "domains": "5",
+        "cycleTime": "5.2 ms/cycle",
+        "energyResidual": "<0.03%",
+        "passingTests": "91",
+        "massReduction": "40.1%",
+        "baselineMass": "320 g",
+        "optimizedMass": "191.8 g",
+        "coldCrankMargin": "5.57×",
+        "coldCrankTemp": "-20 °C",
+        "coldCrankRpm": "350 RPM",
+        "coldCrankVolt": "8.0 V"
+      }
+    },
+    "05": {
+      "id": "sh-wfs-optical-turbulence",
+      "title": "SH-WFS Optical Turbulence Pipeline (ISRO BAH 2026)",
+      "category": "SCI-COMPUTING",
+      "metrics": {
+        "stages": "4-stage",
+        "kernels": "CoG · T-CoG · W-CoG",
+        "event": "ISRO BAH 2026"
+      }
+    },
+    "06": {
+      "id": "actuated-knee-brace-ps04",
+      "title": "Actuated Post-Operative Knee Brace (PS04)",
+      "category": "EMBEDDED & CONTROL",
+      "metrics": {
+        "actuation": "Torque-limited BLDC",
+        "transmission": "COTS gearbox + polycentric",
+        "event": "PS04"
+      }
+    }
+  },
+  "ledger": {
+    "smaTracker": {
+      "title": "Passive SMA Solar Tracker",
+      "status": "ASME IMECE-India 2026 · Accepted",
+      "metric": "4.5% strain"
+    },
+    "solidworksAddin": {
+      "title": "SOLIDWORKS C# COM API Add-in",
+      "status": "Production Tooling",
+      "metric": "C# / .NET 4.7.2",
+      "repo": "https://github.com/Croionxx/solidworks-weldments-extraction-addin"
+    },
+    "stm32Nixie": {
+      "title": "STM32 Nixie Clock",
+      "status": "Ongoing",
+      "metric": "12× IN-3 · MC34063",
+      "components": "PCF8563 I2C RTC · MC34063 · 12× IN-3"
+    },
+    "megacasting": {
+      "title": "Megacasting Inverse IHTC",
+      "status": "Tata Technovate",
+      "metric": "R² 0.979 / 0.989",
+      "repo": "https://github.com/Croionxx/Megacasting-demo"
+    },
+    "ffscRocket": {
+      "title": "FFSC Rocket 1-D CEA",
+      "status": "Propulsion Model",
+      "metric": "LOX/CH4 · NASA CEA",
+      "repo": "https://github.com/Croionxx/FFSC-Thermodynamic-Performance-Model"
+    },
+    "dilFfbRig": {
+      "title": "DIL-Simulator FFB Rig",
+      "status": "Research Testbed Proposal",
+      "metric": "STM32F411 · Simulink"
+    }
+  }
+}

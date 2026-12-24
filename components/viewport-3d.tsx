@@ -1,7 +1,6 @@
 "use client";
 
 import type React from "react";
-import Image from "next/image";
 import * as THREE from "three";
 import { useEffect, useId, useRef, useState } from "react";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
@@ -251,126 +250,6 @@ function disposeObject(root: THREE.Object3D) {
   for (const geometry of geometries) geometry.dispose();
 }
 
-function makePart(
-  parent: THREE.Group,
-  geometry: THREE.BufferGeometry,
-  material: THREE.MeshStandardMaterial,
-  position: THREE.Vector3,
-  explosion: THREE.Vector3,
-  parts: ExplodableMesh[],
-) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.copy(position);
-  parent.add(mesh);
-  parts.push({
-    mesh,
-    assembled: position.clone(),
-    exploded: position.clone().add(explosion),
-  });
-  return mesh;
-}
-
-function createStandIn(assembly: THREE.Group, parts: ExplodableMesh[]) {
-  const steel = new THREE.MeshStandardMaterial({
-    color: "#b7bcc4",
-    metalness: 0.82,
-    roughness: 0.32,
-  });
-  const machined = new THREE.MeshStandardMaterial({
-    color: "#d5d8dc",
-    metalness: 0.72,
-    roughness: 0.28,
-  });
-  const matte = new THREE.MeshStandardMaterial({
-    color: "#737b86",
-    metalness: 0.42,
-    roughness: 0.56,
-  });
-  const darkSteel = new THREE.MeshStandardMaterial({
-    color: "#555d68",
-    metalness: 0.84,
-    roughness: 0.38,
-  });
-  const rotateToX = new THREE.Euler(0, 0, Math.PI / 2);
-
-  const shaft = makePart(
-    assembly,
-    new THREE.CylinderGeometry(0.17, 0.17, 2.5, 48),
-    steel,
-    new THREE.Vector3(-0.15, 0, 0),
-    new THREE.Vector3(-0.9, 0, 0),
-    parts,
-  );
-  shaft.rotation.copy(rotateToX);
-
-  const innerRace = makePart(
-    assembly,
-    new THREE.TorusGeometry(0.31, 0.055, 16, 48),
-    machined,
-    new THREE.Vector3(-0.45, 0, 0),
-    new THREE.Vector3(-0.6, 0, 0),
-    parts,
-  );
-  innerRace.rotation.y = Math.PI / 2;
-
-  const outerRace = makePart(
-    assembly,
-    new THREE.TorusGeometry(0.39, 0.065, 16, 48),
-    matte,
-    new THREE.Vector3(0.12, 0, 0),
-    new THREE.Vector3(-0.25, 0, 0),
-    parts,
-  );
-  outerRace.rotation.y = Math.PI / 2;
-
-  const flange = makePart(
-    assembly,
-    new THREE.CylinderGeometry(0.83, 0.83, 0.2, 64),
-    machined,
-    new THREE.Vector3(0.35, 0, 0),
-    new THREE.Vector3(0.35, 0, 0),
-    parts,
-  );
-  flange.rotation.copy(rotateToX);
-
-  const rotor = makePart(
-    assembly,
-    new THREE.CylinderGeometry(1.02, 1.02, 0.1, 80),
-    darkSteel,
-    new THREE.Vector3(0.82, 0, 0),
-    new THREE.Vector3(0.75, 0, 0),
-    parts,
-  );
-  rotor.rotation.copy(rotateToX);
-
-  const lugRing = makePart(
-    assembly,
-    new THREE.TorusGeometry(0.63, 0.06, 16, 64),
-    steel,
-    new THREE.Vector3(0.52, 0, 0),
-    new THREE.Vector3(0.5, 0, 0),
-    parts,
-  );
-  lugRing.rotation.y = Math.PI / 2;
-
-  for (let index = 0; index < 5; index += 1) {
-    const angle = (index / 5) * Math.PI * 2;
-    const bolt = makePart(
-      assembly,
-      new THREE.CylinderGeometry(0.075, 0.075, 0.12, 6),
-      matte,
-      new THREE.Vector3(
-        0.54,
-        Math.cos(angle) * 0.63,
-        Math.sin(angle) * 0.63,
-      ),
-      new THREE.Vector3(0.55, Math.cos(angle) * 0.12, Math.sin(angle) * 0.12),
-      parts,
-    );
-    bolt.rotation.copy(rotateToX);
-  }
-}
-
 function TechnicalPoster() {
   return (
     <svg
@@ -445,20 +324,26 @@ export function Viewport3D({
   const gearARef = useRef<SVGGElement>(null);
   const gearBRef = useRef<SVGGElement>(null);
   const triadSvgRef = useRef<SVGSVGElement>(null);
-  const [standInActive, setStandInActive] = useState(false);
+  const [glbUnavailable, setGlbUnavailable] = useState(false);
   const [webglError, setWebglError] = useState(false);
+  const [firstFrameReady, setFirstFrameReady] = useState(false);
   const [deviceMode, setDeviceMode] = useState<"pending" | "mobile" | "desktop">(
     "pending",
   );
-  const [mobileActive, setMobileActive] = useState(false);
-  const [posterAvailable, setPosterAvailable] = useState(true);
+  const [saveDataMode, setSaveDataMode] = useState(false);
+  const [userActivated3D, setUserActivated3D] = useState(false);
+  const [posterFailed, setPosterFailed] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia("(pointer: coarse)");
+    const navConn = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
     const updateDevice = () => {
       setDeviceMode(
         window.innerWidth < 768 || media.matches ? "mobile" : "desktop",
       );
+      setSaveDataMode(Boolean(navConn?.saveData));
     };
     updateDevice();
     window.addEventListener("resize", updateDevice);
@@ -470,8 +355,12 @@ export function Viewport3D({
   }, []);
 
   const isMobile = deviceMode === "mobile";
+  const posterFirst = isMobile || (deviceMode === "desktop" && saveDataMode);
   const shouldMountWebGL =
-    deviceMode === "desktop" || (isMobile && mobileActive);
+    !glbUnavailable &&
+    !webglError &&
+    ((deviceMode === "desktop" && !saveDataMode) ||
+      (posterFirst && userActivated3D));
 
   useEffect(() => {
     if (!shouldMountWebGL || !canvasHostRef.current) return;
@@ -574,8 +463,8 @@ export function Viewport3D({
 
     const width = Math.max(host.clientWidth, 1);
     const height = Math.max(host.clientHeight, 1);
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(3.1, 2.6, 4.7);
+    const camera = new THREE.PerspectiveCamera(36, width / height, 0.02, 50);
+    camera.position.set(1.2, 0.85, 1.5);
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -638,12 +527,26 @@ export function Viewport3D({
     }
     controls.update();
 
-    const positionGridBelow = (root: THREE.Object3D) => {
+    const positionGridBelow = (root: THREE.Object3D, radius: number) => {
       root.updateMatrixWorld(true);
       const bounds = new THREE.Box3().setFromObject(root);
       if (!bounds.isEmpty()) {
-        gridHelper.position.y = Math.min(-1.28, bounds.min.y - 0.26);
+        gridHelper.scale.setScalar(Math.max(0.25, radius * 0.55));
+        gridHelper.position.y = bounds.min.y - radius * 0.35;
+        datumPlanes.scale.setScalar(Math.max(0.3, radius * 1.2));
       }
+    };
+
+    const frameCameraToSphere = (sphere: THREE.Sphere) => {
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+      const limitingHalfFov = Math.min(vFov / 2, hFov / 2);
+      const radius = Math.max(sphere.radius, 0.25);
+      const fitDist = (radius * 1.38) / Math.tan(limitingHalfFov);
+      const dir = new THREE.Vector3(3.1, 2.2, 4.7).normalize();
+      camera.position.copy(sphere.center).addScaledVector(dir, fitDist);
+      controls.target.copy(sphere.center);
+      controls.update();
     };
 
     const setupXRayForAssembly = (root: THREE.Object3D, meshes: THREE.Mesh[]) => {
@@ -685,10 +588,15 @@ export function Viewport3D({
       }
     };
 
+    let modelLoaded = false;
+    let firstFrameNotified = false;
+
     const registerModelMeshes = (model: THREE.Object3D) => {
       model.updateMatrixWorld(true);
       const bounds = new THREE.Box3().setFromObject(model);
-      const center = bounds.getCenter(new THREE.Vector3());
+      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+      const center = sphere.center.clone();
+      const radius = Math.max(sphere.radius, 0.25);
       const meshes: THREE.Mesh[] = [];
       model.traverse((object) => {
         if (object instanceof THREE.Mesh) meshes.push(object);
@@ -701,17 +609,19 @@ export function Viewport3D({
         const assembled = mesh.position.clone();
         partCenter.copy(partBounds.setFromObject(mesh).getCenter(partCenter));
         const radial = partCenter.clone().sub(center);
-        const axial = Math.sign(radial.x || 1) * 0.35;
+        const axial = Math.sign(radial.x || 1) * radius * 0.45;
         const direction =
-          radial.lengthSq() > 0
-            ? radial.normalize().multiplyScalar(0.3)
-            : new THREE.Vector3(0, 0.3, 0);
+          radial.lengthSq() > 1e-6
+            ? radial.normalize().multiplyScalar(radius * 0.28)
+            : new THREE.Vector3(0, radius * 0.22, 0);
         const exploded = assembled.clone().add(direction);
         exploded.x += axial;
         parts.push({ mesh, assembled, exploded });
       }
-      positionGridBelow(assemblyGroup);
+      positionGridBelow(assemblyGroup, radius);
+      frameCameraToSphere(sphere);
       setupXRayForAssembly(assemblyGroup, meshes);
+      modelLoaded = true;
     };
 
     const dracoLoader = new DRACOLoader();
@@ -726,7 +636,6 @@ export function Viewport3D({
           disposeObject(gltf.scene);
           return;
         }
-        setStandInActive(false);
         assemblyGroup.add(gltf.scene);
         registerModelMeshes(gltf.scene);
       },
@@ -734,13 +643,7 @@ export function Viewport3D({
       () => {
         dracoLoader.dispose();
         if (!active) return;
-        createStandIn(assemblyGroup, parts);
-        positionGridBelow(assemblyGroup);
-        setupXRayForAssembly(
-          assemblyGroup,
-          parts.map((part) => part.mesh),
-        );
-        setStandInActive(true);
+        setGlbUnavailable(true);
       },
     );
 
@@ -906,7 +809,13 @@ export function Viewport3D({
         }
       }
 
-      renderer.render(scene, camera);
+      if (modelLoaded) {
+        renderer.render(scene, camera);
+        if (!firstFrameNotified) {
+          firstFrameNotified = true;
+          setFirstFrameReady(true);
+        }
+      }
     };
 
     const startLoop = () => {
@@ -967,8 +876,8 @@ export function Viewport3D({
     };
   }, [bench.glbPath, isMobile, shouldMountWebGL, stickyRef, trackRef]);
 
-  const regionAriaLabel = standInActive
-    ? "Interactive 3D placeholder hub geometry"
+  const regionAriaLabel = glbUnavailable
+    ? "Dead-spindle hub technical grid"
     : "Interactive 3D dead-spindle hub";
 
   return (
@@ -988,44 +897,50 @@ export function Viewport3D({
         cutaway, and drag to orbit the camera.
       </p>
 
-      {shouldMountWebGL ? (
-        <div ref={canvasHostRef} className="absolute inset-0" />
-      ) : (
-        <div className="absolute inset-0">
-          {isMobile && posterAvailable && bench.posterPath ? (
-            <Image
-              src={bench.posterPath}
-              alt="Dead-spindle hub assembly poster"
-              fill
-              sizes="100vw"
-              className="object-contain"
-              onError={() => setPosterAvailable(false)}
-            />
-          ) : (
-            <TechnicalPoster />
+      {!posterFailed && bench.posterPath ? (
+        <picture className="pointer-events-none absolute inset-0 block h-full w-full">
+          {bench.mobilePosterPath && (
+            <source media="(max-width: 767px)" srcSet={bench.mobilePosterPath} />
           )}
+          <img
+            src={bench.posterPath}
+            alt="Dead-spindle hub assembly poster"
+            fetchPriority="high"
+            decoding="sync"
+            onError={() => setPosterFailed(true)}
+            className="h-full w-full object-cover"
+          />
+        </picture>
+      ) : (
+        <div className="pointer-events-none absolute inset-0">
+          <TechnicalPoster />
         </div>
       )}
 
-      {shouldMountWebGL && standInActive && (
-        <div className="pointer-events-none absolute left-4 top-4 z-20 rounded-pill border border-hairline bg-surface px-3 py-1.5 font-mono text-[10px] text-ink-secondary">
-          STAND-IN GEOMETRY · AWAITING GLB
-        </div>
+      {shouldMountWebGL && (
+        <div
+          ref={canvasHostRef}
+          className={`absolute inset-0 transition-opacity duration-200 ease-hairline ${
+            firstFrameReady ? "opacity-100" : "opacity-0"
+          }`}
+        />
       )}
 
-      {shouldMountWebGL && webglError && (
-        <div className="pointer-events-none absolute inset-x-4 top-16 z-20 border border-hairline bg-surface px-4 py-3 font-mono text-xs text-ink-secondary">
-          WebGL is unavailable in this browser.
-        </div>
-      )}
-
-      {isMobile && (
+      {posterFirst && !glbUnavailable && (
         <button
           type="button"
-          onClick={() => setMobileActive((prevActive) => !prevActive)}
+          data-inspect-3d-btn
+          onClick={() => {
+            setFirstFrameReady(false);
+            setUserActivated3D((prev) => !prev);
+          }}
           className="absolute right-4 top-4 z-20 rounded-pill border border-hairline bg-surface px-3 py-2 font-mono text-[10px] text-ink-primary transition-colors duration-150 ease-hairline hover:border-cobalt"
         >
-          {mobileActive ? "Close 3D" : "Tap to Inspect 3D"}
+          {userActivated3D
+            ? "Close 3D"
+            : isMobile
+              ? "Tap to Inspect 3D"
+              : "Click to Inspect 3D"}
         </button>
       )}
 

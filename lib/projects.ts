@@ -1,8 +1,10 @@
+import facts from "@/data/facts.json";
+
 export type ProjectCategory =
   | "THERMAL / CFD"
-  | "CHASSIS & FEA"
+  | "CHASSIS & CAD"
   | "EMBEDDED & CONTROL"
-  | "VISUALS";
+  | "SCI-COMPUTING";
 
 export type FilterCategory = "ALL" | ProjectCategory;
 
@@ -11,6 +13,7 @@ export type BenchMedia =
       mode: "3d";
       glbPath: string;
       posterPath: string;
+      mobilePosterPath?: string;
       triangleBudget: number;
       defaultExplode: number;
       partCount: number;
@@ -26,18 +29,18 @@ export type BenchMedia =
 export type EvidenceLink = {
   label: string;
   href: string;
-  verified: boolean;
 };
 
 export type CardImage = {
   src: string;
   alt: string;
+  caption?: string;
   sourceNote: string;
 };
 
 export type ProjectEntry = {
   id: string;
-  index: "01" | "02" | "03" | "04";
+  index: "01" | "02" | "03" | "04" | "05" | "06";
   title: string;
   category: ProjectCategory;
   stack: string[];
@@ -47,108 +50,337 @@ export type ProjectEntry = {
     accent?: "thermal" | "default";
   }[];
   summary: string;
+  problem: string;
+  architecture: string;
+  verification: string;
   evidence: EvidenceLink[];
   bench: BenchMedia;
   cardImage?: CardImage;
+  secondaryImages?: CardImage[];
   isDefaultHero?: boolean;
 };
 
+export type LedgerItem = {
+  id: string;
+  title: string;
+  status: string;
+  metric: string;
+  summary: string;
+  href?: string;
+};
+
+const p1 = facts.projects["01"].metrics;
+const p2 = facts.projects["02"].metrics;
+const p3 = facts.projects["03"].metrics;
+const p4 = facts.projects["04"].metrics;
+const p5 = facts.projects["05"].metrics;
+const p6 = facts.projects["06"].metrics;
+const [atePub] = facts.publications;
+
 export const projects: ProjectEntry[] = [
   {
-    id: "lpbf-interstitial-battery-cold-plate",
+    id: facts.projects["01"].id,
     index: "01",
-    title: "LPBF Interstitial Battery Cold Plate",
+    title: facts.projects["01"].title,
     category: "THERMAL / CFD",
-    stack: ["OpenFOAM v2512", "Python", "2.5D Solver"],
-    metrics: [],
-    summary:
-      "Interstitial battery cold-plate study using OpenFOAM v2512, Python, and a 2.5D solver.",
-    evidence: [],
+    stack: ["COMSOL CHT", "PyTorch FiLM U-Net", "Ridge", "Brinkman SIMP"],
+    metrics: [
+      { label: "Surrogate", value: `${p1.inferenceMs} (${p1.speedup})` },
+      { label: "Field Fidelity", value: `${p1.iou} IoU · ${p1.ssim} SSIM` },
+      {
+        label: "Validity / Rank",
+        value: `${p1.validPathsPct} · ρ = ${p1.spearmanRho}`,
+      },
+      {
+        label: "Explicit Limit",
+        value: `ΔP R² = ${p1.deltaPR2} (COMSOL kept)`,
+        accent: "thermal",
+      },
+    ],
+    summary: `Published First Author in ${atePub.venue} (${atePub.volume}, ${atePub.article}, ${atePub.date}). Two-stage FiLM-conditioned U-Net cGAN and Ridge surrogate generating ${p1.gridResolution} [θ, T, p] fields in ${p1.inferenceMs} (${p1.speedup} over ${p1.baselineCfd} COMSOL CHT solves).`,
+    problem: `Steady laminar Conjugate Heat Transfer (${p1.reynoldsMax}, Brinkman SIMP topology optimization) for liquid-cooled aluminum Li-ion cold plates takes ${p1.baselineCfd} per COMSOL solve, constraining early design exploration.`,
+    architecture: `FiLM-conditioned U-Net cGAN (bilinear upsampling, coordinate channels, TV regularization) generates ${p1.gridResolution} [θ, T, p] fields in ${p1.inferenceMs}; a Stage-2 Ridge ranker (${p1.ridgeInference}) over ${p1.ridgeFeatures} physics-encoded features (including 1/V_in) screens ${p1.screenedCandidates} candidates in ${p1.screenTime}.`,
+    verification: `Geometry-grouped ${p1.cvFolds} (${p1.cvSeeds} seeds): ${p1.iou} topology IoU, ${p1.ssim} temperature SSIM, ${p1.validPathsPct} connected fluid-path validity (${p1.validPathsRatio} unseen holdouts; ${p1.disconnectedPct} disconnected filtered prior to eval), and Spearman ρ = ${p1.spearmanRho} (R² = ${p1.ridgeR2}). Explicitly documented ΔP failure (R² = ${p1.deltaPR2}) to keep full COMSOL CFD verification in the loop for top ${p1.topComsolVerify} candidates.`,
+    evidence: [
+      {
+        label: `${atePub.venue} · doi:${atePub.doi}`,
+        href: atePub.url ?? "",
+      },
+    ],
     bench: {
       mode: "2d",
-      imagePath: "",
-      alt: "LPBF interstitial battery cold plate visualization",
-      caption: "2D visualization pending",
-      telemetryLabel: "LPBF / BATTERY COLD PLATE",
+      imagePath: "/projects/01-btms-surrogate.webp",
+      alt: "Two-stage FiLM-conditioned cGAN and Ridge regression surrogate workflow with COMSOL CHT verification loop",
+      caption:
+        "Two-stage FiLM cGAN + Ridge workflow with full COMSOL verification loop",
+      telemetryLabel: "BTMS / TWO-STAGE CGAN-RIDGE",
     },
     cardImage: {
-      src: "/projects/01-cold-plate.webp",
-      alt: "3x4 Option D LPBF battery cold plate module and dual-plenum interstitial manifold CAD assembly",
-      sourceNote: "interstitial_btms/cad_exports/cad_preview_case2_module_3x4.png",
+      src: "/projects/01-btms-surrogate.webp",
+      alt: "Two-stage FiLM-conditioned cGAN and Ridge regression workflow for battery cold plate topology design",
+      caption: "Two-stage cGAN + Ridge ranking workflow with COMSOL verification",
+      sourceNote:
+        "evtol-cGAN-optimizer-main/Previous_tex_file_and_outputs/files/fig_workflow.png",
     },
+    secondaryImages: [
+      {
+        src: "/projects/01-cold-plate.webp",
+        alt: "3x4 Option D LPBF battery cold plate module and dual-plenum interstitial manifold CAD assembly",
+        caption: "3×4 Option D LPBF cold plate and dual-plenum CAD assembly",
+        sourceNote: "interstitial_btms/cad_exports/cad_preview_case2_module_3x4.png",
+      },
+    ],
   },
   {
-    id: "dead-spindle-hub-ev-kart-chassis",
+    id: facts.projects["02"].id,
     index: "02",
-    title: "Dead-Spindle Hub & EV Kart Chassis",
-    category: "CHASSIS & FEA",
-    stack: ["SolidWorks", "CalculiX", "ANSYS Explicit"],
+    title: facts.projects["02"].title,
+    category: "CHASSIS & CAD",
+    stack: ["SolidWorks", "ANSYS Explicit", "MATLAB/Simscape", p2.fatigueStandard],
     metrics: [
-      { label: "Overall", value: "AIR 15" },
-      { label: "Result", value: "P7 Endurance 13th GKDC" },
+      {
+        label: "Crash FEA",
+        value: `${p2.crashSims} sims · ${p2.stressReduction} stress`,
+      },
+      {
+        label: "Vehicle Model",
+        value: `${p2.dof} · ${p2.passingTests} tests`,
+      },
+      {
+        label: "Fabrication",
+        value: `${p2.tolerance} · ${p2.fabricatedParts} parts`,
+      },
+      { label: "ATVC Baja", value: `${p2.atvcMass} · ${p2.pmsmPower}` },
     ],
-    summary:
-      "Dead-spindle hub and EV kart chassis project using SolidWorks, CalculiX, and ANSYS Explicit.",
-    evidence: [
-      { label: "AIR 15 evidence", href: "#", verified: false },
-      { label: "P7 Endurance 13th GKDC evidence", href: "#", verified: false },
-    ],
+    summary: `Structures & Vehicle Integration across ${p2.totalTeam} Team Unwired engineers (${p2.chassisTeam} chassis, ${p2.powertrainTeam} powertrain): dead-spindle hub/axle CAD, ${p2.crashSims} ANSYS Explicit crash sims (${p2.stressReduction} peak von Mises), and ${p2.dof} Simscape kinematics.`,
+    problem: `Integrate structural safety, suspension kinematics, and carryover packaging bounds (rims, hubs, ${p2.gearboxRatio} locked rear gearbox, U-joint halfshafts, steering rack) across an EV kart and ${p2.atvcMass} ATVC electric Baja ATV (${p2.pmsmPower} PMSM, ${p2.batteryPack} NMC) prior to chassis CAD freeze.`,
+    architecture: `Dead-spindle rear hub and hollow axle assembly paired with a MATLAB quasi-static lap-time simulator, Simscape Multibody double-wishbone/halfshaft articulation mapper, programmatic ${p2.dof} vehicle-dynamics model (baja_l0_bicycle.slx), and automated ${p2.fatigueStandard} rainflow fatigue counting.`,
+    verification: `${p2.crashSims} ANSYS Explicit Dynamics spaceframe crash simulations pinpointed ${p2.weldNodes} critical weld nodes and reduced peak von Mises stress by 18% vs. baseline; ${p2.passingTests} passing acceptance tests on the vehicle-dynamics pipeline; ${p2.fabricatedParts} structural and tubular chassis parts fabricated and inspected to ${p2.tolerance} tolerance.`,
+    evidence: [],
     bench: {
       mode: "3d",
       glbPath: "/models/dead-spindle-hub.glb",
-      posterPath: "/posters/dead-spindle-hub.webp",
+      posterPath: "/posters/dead-spindle-hub-landscape.webp",
+      mobilePosterPath: "/posters/dead-spindle-hub-portrait.webp",
       triangleBudget: 49_999,
       defaultExplode: 0,
-      partCount: 0,
+      partCount: 15,
     },
     cardImage: {
       src: "/projects/02-dead-spindle-hub.webp",
       alt: "EV kart rear axle, 4-bolt wheel hubs, brake rotor, and 43T sprocket SolidWorks CAD render",
+      caption: "EV kart rear axle, dead-spindle hubs, rotor, and sprocket CAD",
       sourceNote: "Axle/figures/axle_render.jpg",
     },
+    secondaryImages: [
+      {
+        src: "/projects/02-axle-fea.webp",
+        alt: "COMSOL von Mises stress contour plot across stepped hollow rear drive axle",
+        caption: "COMSOL von Mises stress FEA across stepped hollow axle",
+        sourceNote: "Axle/figures/fea_stress.jpg",
+      },
+    ],
     isDefaultHero: true,
   },
   {
-    id: "driver-in-the-loop-ffb-steering-rig",
+    id: facts.projects["03"].id,
     index: "03",
-    title: "Driver-in-the-Loop FFB Steering Rig",
+    title: facts.projects["03"].title,
     category: "EMBEDDED & CONTROL",
-    stack: ["STM32F411", "MATLAB/Simulink", "Unity 3D"],
-    metrics: [],
-    summary:
-      "Force-feedback steering rig using an STM32F411, MATLAB/Simulink, and Unity 3D.",
-    evidence: [],
+    stack: ["Embedded C++", "ESP32-C3", "MPU6050", "BLHeli_S"],
+    metrics: [
+      { label: "Control Loop", value: p3.loopHz },
+      { label: "Sensor Fusion", value: `MPU6050 · ${p3.imuFilter}` },
+      { label: "ESC Output", value: p3.pwmRange },
+    ],
+    summary: `Dependency-free C++ flight-controller firmware executing a single-loop hardware-timer-driven ${p3.loopHz} cascade PID controller without user RTOS tasks.`,
+    problem: `Guarantee deterministic attitude estimation and motor mixing timing on a single-core ESP32-C3 microcontroller without RTOS scheduling jitter.`,
+    architecture: `Hardware-timer ${p3.loopHz} loop fusing MPU6050 IMU samples via complementary filter (${p3.imuFilter}), outer angle-P to inner rate-PID cascade across ANGLE and ACRO modes, ${p3.pwmRange} PWM mixing for a 4-in-1 BLHeli_S ${p3.escRating} ESC, Wi-Fi AP UDP joystick link, ${p3.telemetryHz} telemetry, and arm/disarm fail-safe logic.`,
+    verification: `Hardware-timer ${p3.loopHz} loop timing, ANGLE/ACRO mode transitions, and arm/disarm fail-safe state machine implemented and published on GitHub.`,
+    evidence: [
+      {
+        label: "GitHub · Croionxx/Esp32-Mini-Drone",
+        href: "https://github.com/Croionxx/Esp32-Mini-Drone",
+      },
+    ],
     bench: {
       mode: "2d",
       imagePath: "",
-      alt: "Driver-in-the-loop force-feedback steering rig visualization",
-      caption: "2D visualization pending",
-      telemetryLabel: "FFB / STEERING RIG",
+      alt: "ESP32-C3 deterministic flight controller schematic plate",
+      caption: "Firmware architecture schematic",
+      telemetryLabel: "ESP32-C3 / 500 HZ CASCADE PID",
     },
   },
   {
-    id: "the-500-gram-bet",
+    id: facts.projects["04"].id,
     index: "04",
-    title: "THE 500-GRAM BET",
-    category: "VISUALS",
-    stack: ["Three.js r128", "WebGL", "Python"],
+    title: facts.projects["04"].title,
+    category: "SCI-COMPUTING",
+    stack: ["Python", "SciPy Radau", "NSGA-II", `${p4.domains}-Domain ODE`],
     metrics: [
-      { label: "Pipeline", value: "Deterministic WebGL Pipeline" },
+      { label: "Solver", value: `${p4.cycleTime} (Radau)` },
+      { label: "Verification", value: `${p4.energyResidual} · ${p4.passingTests} tests` },
+      {
+        label: "Mass Cut",
+        value: `${p4.massReduction} (${p4.baselineMass} → ${p4.optimizedMass})`,
+      },
+      {
+        label: "Cold Crank",
+        value: `${p4.coldCrankMargin} (${p4.coldCrankTemp})`,
+        accent: "thermal",
+      },
     ],
-    summary:
-      "Deterministic WebGL pipeline project using Three.js r128 and Python.",
+    summary: `Coupled ${p4.domains}-domain Python spark-ignition simulator (${p4.cycleTime} via SciPy Radau, ${p4.energyResidual} energy residual, ${p4.passingTests} passing tests) with NSGA-II downsizing coil mass by ${p4.massReduction} (${p4.baselineMass} → ${p4.optimizedMass}) at ${p4.coldCrankMargin} cold-crank margin.`,
+    problem: `Reduce ignition coil assembly mass without sacrificing arc ignition energy margin under worst-case cold-crank conditions (${p4.coldCrankTemp}, ${p4.coldCrankRpm}, ${p4.coldCrankVolt}).`,
+    architecture: `Coupled ${p4.domains}-domain ODE solver (primary IGBT/clamp driver, Froelich non-linear core saturation, secondary flyback, Mayr dynamic arc/glow plasma discharge, and in-cylinder thermofluids) solved via SciPy Radau (${p4.cycleTime}) inside an NSGA-II multi-objective optimizer.`,
+    verification: `Achieved ${p4.energyResidual} energy-balance residual across ${p4.passingTests} passing tests; Pareto knee projects ${p4.massReduction} mass cut (${p4.baselineMass} to ${p4.optimizedMass}) while maintaining ${p4.coldCrankMargin} cold-crank margin. In-silico digital twin projections pending hardware coil dynamometer build.`,
     evidence: [],
     bench: {
       mode: "2d",
-      imagePath: "",
-      alt: "THE 500-GRAM BET visualization",
-      caption: "2D visualization pending",
-      telemetryLabel: "DETERMINISTIC WEBGL PIPELINE",
+      imagePath: "/projects/04-500-gram-bet.webp",
+      alt: "NSGA-II Pareto front balancing coil mass against cold-crank margin",
+      caption: "NSGA-II Pareto front: coil mass vs. cold-crank margin",
+      telemetryLabel: "IGNITION TWIN / NSGA-II PARETO",
     },
     cardImage: {
       src: "/projects/04-500-gram-bet.webp",
       alt: "NSGA-II multi-objective Pareto frontier balancing coil active mass, cold-crank margin, and temperature rise",
+      caption: "NSGA-II Pareto front: coil mass vs. cold-crank margin",
       sourceNote: "tvs/presentation/stills/det_visual_07.png",
     },
+  },
+  {
+    id: facts.projects["05"].id,
+    index: "05",
+    title: facts.projects["05"].title,
+    category: "SCI-COMPUTING",
+    stack: ["C + OpenMP", "Python", "Makefile", "SH-WFS"],
+    metrics: [
+      { label: "Pipeline", value: `${p5.stages} C + OpenMP` },
+      { label: "Centroiding", value: p5.kernels },
+      { label: "Event", value: p5.event },
+    ],
+    summary: `Reproducible ${p5.stages} optical turbulence characterization pipeline combining multi-threaded C + OpenMP centroiding kernels (${p5.kernels}) with Python synthetic wavefront generation and microlens slope reconstruction.`,
+    problem: `Extract sub-aperture spot centroids and wavefront slopes rapidly and reproducibly from noisy Shack-Hartmann sensor frames under atmospheric turbulence.`,
+    architecture: `Makefile-managed multi-threaded C + OpenMP kernels implementing Center-of-Gravity, Thresholded-CoG, and Windowed-CoG centroiding, coupled with Python synthetic wavefront generation and microlens-array slope reconstruction.`,
+    verification: `End-to-end 4-stage pipeline validated on synthetic turbulent wavefront frames and released publicly for ${p5.event}.`,
+    evidence: [
+      {
+        label: "GitHub · Croionxx/Wavefront-construction",
+        href: "https://github.com/Croionxx/Wavefront-construction",
+      },
+    ],
+    bench: {
+      mode: "2d",
+      imagePath: "/projects/05-shwfs-centroid.webp",
+      alt: "Shack-Hartmann sub-aperture centroid displacement map for Frame 50",
+      caption: "Sub-aperture centroid displacements (Frame 50)",
+      telemetryLabel: "SH-WFS / C + OPENMP PIPELINE",
+    },
+    cardImage: {
+      src: "/projects/05-shwfs-centroid.webp",
+      alt: "Shack-Hartmann wavefront sensor centroid displacement map across sub-apertures",
+      caption: "Shack-Hartmann sub-aperture centroid displacements (Frame 50)",
+      sourceNote: "github.com/Croionxx/Wavefront-construction/outputs/plots/centroid_map.png",
+    },
+  },
+  {
+    id: facts.projects["06"].id,
+    index: "06",
+    title: facts.projects["06"].title,
+    category: "EMBEDDED & CONTROL",
+    stack: ["C++ Firmware", "MATLAB Sizing", "Fusion 360 STEP", "KiCad"],
+    metrics: [
+      { label: "Actuation", value: p6.actuation },
+      { label: "Drivetrain", value: p6.transmission },
+      { label: "Scope", value: `Project Motion ${p6.event}` },
+    ],
+    summary: `Wearable torque-limited BLDC drivetrain and polycentric linkage for post-operative knee extension deficit, integrating MATLAB sizing, C++ safety firmware, circuit schematics, and a Fusion 360 STEP assembly.`,
+    problem: `Deliver controlled assistive extension torque to a post-operative knee joint while enforcing mechanical and firmware safety bounds against over-torque.`,
+    architecture: `BLDC motor coupled to a COTS reduction gearbox, mechanical torque limiter, manual safety release, and polycentric linkage; supported by MATLAB kinematic sizing, C++ joint-angle/safety firmware, circuit schematics, and full STEP CAD.`,
+    verification: `Kinematic sizing scripts, safety control firmware, schematics, and STEP assembly published for Project Motion ${p6.event}; bench/clinical human trials out of scope for prototype.`,
+    evidence: [
+      {
+        label: "GitHub · Croionxx/Leg_prosthetic",
+        href: "https://github.com/Croionxx/Leg_prosthetic",
+      },
+    ],
+    bench: {
+      mode: "2d",
+      imagePath: "/projects/06-knee-brace-cad.webp",
+      alt: "Fusion 360 isometric CAD assembly of actuated post-operative knee brace",
+      caption: "BLDC actuator, gearbox, and polycentric linkage CAD assembly",
+      telemetryLabel: "PS04 / TORQUE-LIMITED BRACE",
+    },
+    cardImage: {
+      src: "/projects/06-knee-brace-cad.webp",
+      alt: "Fusion 360 isometric CAD render of the actuated post-operative knee brace with BLDC drive and cuffs",
+      caption: "BLDC actuator, gearbox, and polycentric 4-bar linkage CAD assembly",
+      sourceNote: "github.com/Croionxx/Leg_prosthetic/artifacts/images/cad_iso_top_right.png",
+    },
+    secondaryImages: [
+      {
+        src: "/projects/06-knee-brace-kinematics.webp",
+        alt: "Four-bar polycentric linkage ICR J-curve, transmission angle, and structural safety factor plots",
+        caption: "Polycentric four-bar ICR J-curve & structural safety factors",
+        sourceNote: "github.com/Croionxx/Leg_prosthetic/kinematics/artifacts/fourbar_kinematics_curves.png",
+      },
+    ],
+  },
+];
+
+const l = facts.ledger;
+
+export const LEDGER_ITEMS: LedgerItem[] = [
+  {
+    id: "sma-solar-tracker",
+    title: l.smaTracker.title,
+    status: l.smaTracker.status,
+    metric: l.smaTracker.metric,
+    summary:
+      "Zero-power dual-axis Nitinol tracker modeled with coupled MATLAB solar-thermal Brinson constitutive solver.",
+  },
+  {
+    id: "solidworks-addin",
+    title: l.solidworksAddin.title,
+    status: l.solidworksAddin.status,
+    metric: l.solidworksAddin.metric,
+    summary:
+      "Traverses assembly trees, stamps TubeNumber properties, and exports tube cut lists, BOMs (.xlsx), and bend sheets (.pdf).",
+    href: l.solidworksAddin.repo,
+  },
+  {
+    id: "stm32-nixie-clock",
+    title: l.stm32Nixie.title,
+    status: l.stm32Nixie.status,
+    metric: l.stm32Nixie.metric,
+    summary:
+      "Interrupt-driven PCF8563 I2C RTC firmware and discrete MC34063 high-voltage boost converter driving 12 IN-3 nixie tubes.",
+  },
+  {
+    id: "megacasting-ihtc",
+    title: l.megacasting.title,
+    status: l.megacasting.status,
+    metric: l.megacasting.metric,
+    summary:
+      "1-D explicit FTCS die-wall simulator + ANNR/NARX inverse IHTC models and Streamlit closed-loop supervisory dashboard.",
+    href: l.megacasting.repo,
+  },
+  {
+    id: "ffsc-rocket-cea",
+    title: l.ffscRocket.title,
+    status: l.ffscRocket.status,
+    metric: l.ffscRocket.metric,
+    summary:
+      "Coupled shifting-equilibrium NASA CEA properties with 1-D isentropic nozzle flow mapping Isp, C*, and Cf.",
+    href: l.ffscRocket.repo,
+  },
+  {
+    id: "dil-ffb-rig",
+    title: l.dilFfbRig.title,
+    status: l.dilFfbRig.status,
+    metric: l.dilFfbRig.metric,
+    summary:
+      "Proposed driver-in-the-loop force-feedback steering testbed bridging Simulink vehicle dynamics and hardware actuation.",
   },
 ];

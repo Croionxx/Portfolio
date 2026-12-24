@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "verify:facts": "node scripts/verify-facts.mjs",
+    "verify:links": "node scripts/verify-links.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -19,13 +21,20 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
+    "draco3dgltf": "^1.5.9",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "meshoptimizer": "^1.3.0",
+    "occt-import-js": "^0.0.23",
+    "playwright": "^1.65.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

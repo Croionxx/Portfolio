@@ -1,7 +1,17 @@
-import { siteConfig } from "@/lib/site";
+import { PixelLed } from "@/components/pixel-micro-ui";
+import { COMPETITION_RESULTS, siteConfig } from "@/lib/site";
 
 export function AboutSection() {
   const { profile } = siteConfig;
+  const credentials = COMPETITION_RESULTS
+    ? [
+        ...profile.credentials,
+        ...COMPETITION_RESULTS.map((item) => ({
+          label: item.event,
+          value: item.rank,
+        })),
+      ]
+    : profile.credentials;
 
   return (
     <section
@@ -24,17 +34,14 @@ export function AboutSection() {
             {profile.bio}
           </p>
           <div className="mt-6 inline-flex items-center gap-2 rounded-pill border border-hairline bg-surface px-3 py-1.5 font-mono text-[11px] text-ink-secondary">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 shrink-0 rounded-full bg-cobalt"
-            />
+            <PixelLed tone="cobalt" />
             <span>{profile.status}</span>
           </div>
         </div>
 
         <div className="md:col-span-5">
           <dl className="divide-y divide-hairline border-y border-hairline">
-            {profile.credentials.map((item) => (
+            {credentials.map((item) => (
               <div key={item.label} className="py-4">
                 <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                   {item.label}

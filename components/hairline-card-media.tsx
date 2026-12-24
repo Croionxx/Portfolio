@@ -3,7 +3,7 @@
 import Image from "next/image";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { ProjectVisual } from "@/components/project-visuals";
+import { SchematicPlate } from "@/components/schematic-plate";
 import type { ProjectEntry } from "@/lib/projects";
 
 function clamp01(value: number) {
@@ -134,7 +134,15 @@ export function HairlineCardMedia({ project }: { project: ProjectEntry }) {
             className="object-cover"
           />
         ) : (
-          <ProjectVisual category={project.category} />
+          <SchematicPlate
+            index={project.index}
+            category={project.category}
+            telemetryLabel={
+              project.bench.mode === "2d"
+                ? project.bench.telemetryLabel
+                : "3D CAD ASSEMBLY"
+            }
+          />
         )}
       </div>
 

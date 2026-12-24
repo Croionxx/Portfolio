@@ -1,0 +1,2638 @@
+{
+  "stepFile": "/Users/mac/Documents/Axle/Axle_assem.STEP",
+  "boundingSphereRadiusMeters": 0.434518,
+  "totalTris": 31716,
+  "parts": [
+    {
+      "nodeName": "axle_shaft_1",
+      "role": "axle_shaft",
+      "label": "Slotted Live/Dead Axle Shaft",
+      "stepName": "axle slotted 2",
+      "translationMeters": [
+        0,
+        0,
+        0
+      ],
+      "tris": 1280,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 83,
+          "color": null
+        },
+        {
+          "first": 84,
+          "last": 295,
+          "color": null
+        },
+        {
+          "first": 296,
+          "last": 379,
+          "color": null
+        },
+        {
+          "first": 380,
+          "last": 547,
+          "color": null
+        },
+        {
+          "first": 548,
+          "last": 715,
+          "color": null
+        },
+        {
+          "first": 716,
+          "last": 799,
+          "color": null
+        },
+        {
+          "first": 800,
+          "last": 801,
+          "color": null
+        },
+        {
+          "first": 802,
+          "last": 803,
+          "color": null
+        },
+        {
+          "first": 804,
+          "last": 847,
+          "color": null
+        },
+        {
+          "first": 848,
+          "last": 849,
+          "color": null
+        },
+        {
+          "first": 850,
+          "last": 851,
+          "color": null
+        },
+        {
+          "first": 852,
+          "last": 895,
+          "color": null
+        },
+        {
+          "first": 896,
+          "last": 897,
+          "color": null
+        },
+        {
+          "first": 898,
+          "last": 899,
+          "color": null
+        },
+        {
+          "first": 900,
+          "last": 943,
+          "color": null
+        },
+        {
+          "first": 944,
+          "last": 945,
+          "color": null
+        },
+        {
+          "first": 946,
+          "last": 947,
+          "color": null
+        },
+        {
+          "first": 948,
+          "last": 991,
+          "color": null
+        },
+        {
+          "first": 992,
+          "last": 1009,
+          "color": null
+        },
+        {
+          "first": 1010,
+          "last": 1027,
+          "color": null
+        },
+        {
+          "first": 1028,
+          "last": 1045,
+          "color": null
+        },
+        {
+          "first": 1046,
+          "last": 1063,
+          "color": null
+        },
+        {
+          "first": 1064,
+          "last": 1081,
+          "color": null
+        },
+        {
+          "first": 1082,
+          "last": 1099,
+          "color": null
+        },
+        {
+          "first": 1100,
+          "last": 1117,
+          "color": null
+        },
+        {
+          "first": 1118,
+          "last": 1135,
+          "color": null
+        },
+        {
+          "first": 1136,
+          "last": 1153,
+          "color": null
+        },
+        {
+          "first": 1154,
+          "last": 1171,
+          "color": null
+        },
+        {
+          "first": 1172,
+          "last": 1189,
+          "color": null
+        },
+        {
+          "first": 1190,
+          "last": 1207,
+          "color": null
+        },
+        {
+          "first": 1208,
+          "last": 1225,
+          "color": null
+        },
+        {
+          "first": 1226,
+          "last": 1243,
+          "color": null
+        },
+        {
+          "first": 1244,
+          "last": 1261,
+          "color": null
+        },
+        {
+          "first": 1262,
+          "last": 1279,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "bearing_flange_1",
+      "role": "bearing_flange",
+      "label": "Two-Bolt Bearing Backing Flange",
+      "stepName": "",
+      "translationMeters": [
+        0.2944,
+        0,
+        0
+      ],
+      "tris": 1372,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 1,
+          "color": null
+        },
+        {
+          "first": 2,
+          "last": 85,
+          "color": null
+        },
+        {
+          "first": 86,
+          "last": 169,
+          "color": null
+        },
+        {
+          "first": 170,
+          "last": 253,
+          "color": null
+        },
+        {
+          "first": 254,
+          "last": 337,
+          "color": null
+        },
+        {
+          "first": 338,
+          "last": 425,
+          "color": null
+        },
+        {
+          "first": 426,
+          "last": 513,
+          "color": null
+        },
+        {
+          "first": 514,
+          "last": 601,
+          "color": null
+        },
+        {
+          "first": 602,
+          "last": 769,
+          "color": null
+        },
+        {
+          "first": 770,
+          "last": 857,
+          "color": null
+        },
+        {
+          "first": 858,
+          "last": 1025,
+          "color": null
+        },
+        {
+          "first": 1026,
+          "last": 1109,
+          "color": null
+        },
+        {
+          "first": 1110,
+          "last": 1193,
+          "color": null
+        },
+        {
+          "first": 1194,
+          "last": 1277,
+          "color": null
+        },
+        {
+          "first": 1278,
+          "last": 1361,
+          "color": null
+        },
+        {
+          "first": 1362,
+          "last": 1369,
+          "color": null
+        },
+        {
+          "first": 1370,
+          "last": 1371,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "bearing_housing_1",
+      "role": "bearing_housing",
+      "label": "Bearing Flanged Housing",
+      "stepName": "",
+      "translationMeters": [
+        0.2944,
+        0,
+        0
+      ],
+      "tris": 3508,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 83,
+          "color": null
+        },
+        {
+          "first": 84,
+          "last": 167,
+          "color": null
+        },
+        {
+          "first": 168,
+          "last": 171,
+          "color": null
+        },
+        {
+          "first": 172,
+          "last": 177,
+          "color": null
+        },
+        {
+          "first": 178,
+          "last": 261,
+          "color": null
+        },
+        {
+          "first": 262,
+          "last": 345,
+          "color": null
+        },
+        {
+          "first": 346,
+          "last": 433,
+          "color": null
+        },
+        {
+          "first": 434,
+          "last": 1351,
+          "color": null
+        },
+        {
+          "first": 1352,
+          "last": 1519,
+          "color": null
+        },
+        {
+          "first": 1520,
+          "last": 1687,
+          "color": null
+        },
+        {
+          "first": 1688,
+          "last": 2613,
+          "color": null
+        },
+        {
+          "first": 2614,
+          "last": 2701,
+          "color": null
+        },
+        {
+          "first": 2702,
+          "last": 2869,
+          "color": null
+        },
+        {
+          "first": 2870,
+          "last": 2953,
+          "color": null
+        },
+        {
+          "first": 2954,
+          "last": 3121,
+          "color": null
+        },
+        {
+          "first": 3122,
+          "last": 3205,
+          "color": null
+        },
+        {
+          "first": 3206,
+          "last": 3230,
+          "color": null
+        },
+        {
+          "first": 3231,
+          "last": 3236,
+          "color": null
+        },
+        {
+          "first": 3237,
+          "last": 3324,
+          "color": null
+        },
+        {
+          "first": 3325,
+          "last": 3335,
+          "color": null
+        },
+        {
+          "first": 3336,
+          "last": 3339,
+          "color": null
+        },
+        {
+          "first": 3340,
+          "last": 3423,
+          "color": null
+        },
+        {
+          "first": 3424,
+          "last": 3507,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "set_screw_1",
+      "role": "set_screw",
+      "label": "Bearing Collar Set Screw",
+      "stepName": "",
+      "translationMeters": [
+        0.3167,
+        0.022955,
+        0
+      ],
+      "tris": 894,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 36,
+          "color": null
+        },
+        {
+          "first": 37,
+          "last": 39,
+          "color": null
+        },
+        {
+          "first": 40,
+          "last": 62,
+          "color": null
+        },
+        {
+          "first": 63,
+          "last": 81,
+          "color": null
+        },
+        {
+          "first": 82,
+          "last": 127,
+          "color": null
+        },
+        {
+          "first": 128,
+          "last": 146,
+          "color": null
+        },
+        {
+          "first": 147,
+          "last": 165,
+          "color": null
+        },
+        {
+          "first": 166,
+          "last": 181,
+          "color": null
+        },
+        {
+          "first": 182,
+          "last": 197,
+          "color": null
+        },
+        {
+          "first": 198,
+          "last": 213,
+          "color": null
+        },
+        {
+          "first": 214,
+          "last": 220,
+          "color": null
+        },
+        {
+          "first": 221,
+          "last": 236,
+          "color": null
+        },
+        {
+          "first": 237,
+          "last": 252,
+          "color": null
+        },
+        {
+          "first": 253,
+          "last": 268,
+          "color": null
+        },
+        {
+          "first": 269,
+          "last": 284,
+          "color": null
+        },
+        {
+          "first": 285,
+          "last": 292,
+          "color": null
+        },
+        {
+          "first": 293,
+          "last": 339,
+          "color": null
+        },
+        {
+          "first": 340,
+          "last": 342,
+          "color": null
+        },
+        {
+          "first": 343,
+          "last": 345,
+          "color": null
+        },
+        {
+          "first": 346,
+          "last": 365,
+          "color": null
+        },
+        {
+          "first": 366,
+          "last": 402,
+          "color": null
+        },
+        {
+          "first": 403,
+          "last": 406,
+          "color": null
+        },
+        {
+          "first": 407,
+          "last": 409,
+          "color": null
+        },
+        {
+          "first": 410,
+          "last": 412,
+          "color": null
+        },
+        {
+          "first": 413,
+          "last": 415,
+          "color": null
+        },
+        {
+          "first": 416,
+          "last": 418,
+          "color": null
+        },
+        {
+          "first": 419,
+          "last": 421,
+          "color": null
+        },
+        {
+          "first": 422,
+          "last": 424,
+          "color": null
+        },
+        {
+          "first": 425,
+          "last": 583,
+          "color": null
+        },
+        {
+          "first": 584,
+          "last": 727,
+          "color": null
+        },
+        {
+          "first": 728,
+          "last": 893,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "set_screw_2",
+      "role": "set_screw",
+      "label": "Bearing Collar Set Screw",
+      "stepName": "",
+      "translationMeters": [
+        0.3167,
+        -0.011516,
+        -0.02001
+      ],
+      "tris": 894,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 36,
+          "color": null
+        },
+        {
+          "first": 37,
+          "last": 39,
+          "color": null
+        },
+        {
+          "first": 40,
+          "last": 62,
+          "color": null
+        },
+        {
+          "first": 63,
+          "last": 81,
+          "color": null
+        },
+        {
+          "first": 82,
+          "last": 127,
+          "color": null
+        },
+        {
+          "first": 128,
+          "last": 146,
+          "color": null
+        },
+        {
+          "first": 147,
+          "last": 165,
+          "color": null
+        },
+        {
+          "first": 166,
+          "last": 181,
+          "color": null
+        },
+        {
+          "first": 182,
+          "last": 197,
+          "color": null
+        },
+        {
+          "first": 198,
+          "last": 213,
+          "color": null
+        },
+        {
+          "first": 214,
+          "last": 220,
+          "color": null
+        },
+        {
+          "first": 221,
+          "last": 236,
+          "color": null
+        },
+        {
+          "first": 237,
+          "last": 252,
+          "color": null
+        },
+        {
+          "first": 253,
+          "last": 268,
+          "color": null
+        },
+        {
+          "first": 269,
+          "last": 284,
+          "color": null
+        },
+        {
+          "first": 285,
+          "last": 292,
+          "color": null
+        },
+        {
+          "first": 293,
+          "last": 339,
+          "color": null
+        },
+        {
+          "first": 340,
+          "last": 342,
+          "color": null
+        },
+        {
+          "first": 343,
+          "last": 345,
+          "color": null
+        },
+        {
+          "first": 346,
+          "last": 365,
+          "color": null
+        },
+        {
+          "first": 366,
+          "last": 402,
+          "color": null
+        },
+        {
+          "first": 403,
+          "last": 406,
+          "color": null
+        },
+        {
+          "first": 407,
+          "last": 409,
+          "color": null
+        },
+        {
+          "first": 410,
+          "last": 412,
+          "color": null
+        },
+        {
+          "first": 413,
+          "last": 415,
+          "color": null
+        },
+        {
+          "first": 416,
+          "last": 418,
+          "color": null
+        },
+        {
+          "first": 419,
+          "last": 421,
+          "color": null
+        },
+        {
+          "first": 422,
+          "last": 424,
+          "color": null
+        },
+        {
+          "first": 425,
+          "last": 583,
+          "color": null
+        },
+        {
+          "first": 584,
+          "last": 727,
+          "color": null
+        },
+        {
+          "first": 728,
+          "last": 893,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "insert_bearing_1",
+      "role": "insert_bearing",
+      "label": "Sealmaster 40mm Insert Bearing",
+      "stepName": "",
+      "translationMeters": [
+        0.3,
+        0,
+        0
+      ],
+      "tris": 4184,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 16,
+          "color": null
+        },
+        {
+          "first": 17,
+          "last": 23,
+          "color": null
+        },
+        {
+          "first": 24,
+          "last": 40,
+          "color": null
+        },
+        {
+          "first": 41,
+          "last": 47,
+          "color": null
+        },
+        {
+          "first": 48,
+          "last": 63,
+          "color": null
+        },
+        {
+          "first": 64,
+          "last": 79,
+          "color": null
+        },
+        {
+          "first": 80,
+          "last": 95,
+          "color": null
+        },
+        {
+          "first": 96,
+          "last": 111,
+          "color": null
+        },
+        {
+          "first": 112,
+          "last": 127,
+          "color": null
+        },
+        {
+          "first": 128,
+          "last": 145,
+          "color": null
+        },
+        {
+          "first": 146,
+          "last": 161,
+          "color": null
+        },
+        {
+          "first": 162,
+          "last": 177,
+          "color": null
+        },
+        {
+          "first": 178,
+          "last": 193,
+          "color": null
+        },
+        {
+          "first": 194,
+          "last": 209,
+          "color": null
+        },
+        {
+          "first": 210,
+          "last": 225,
+          "color": null
+        },
+        {
+          "first": 226,
+          "last": 226,
+          "color": null
+        },
+        {
+          "first": 227,
+          "last": 242,
+          "color": null
+        },
+        {
+          "first": 243,
+          "last": 258,
+          "color": null
+        },
+        {
+          "first": 259,
+          "last": 274,
+          "color": null
+        },
+        {
+          "first": 275,
+          "last": 290,
+          "color": null
+        },
+        {
+          "first": 291,
+          "last": 306,
+          "color": null
+        },
+        {
+          "first": 307,
+          "last": 324,
+          "color": null
+        },
+        {
+          "first": 325,
+          "last": 340,
+          "color": null
+        },
+        {
+          "first": 341,
+          "last": 356,
+          "color": null
+        },
+        {
+          "first": 357,
+          "last": 372,
+          "color": null
+        },
+        {
+          "first": 373,
+          "last": 388,
+          "color": null
+        },
+        {
+          "first": 389,
+          "last": 404,
+          "color": null
+        },
+        {
+          "first": 405,
+          "last": 405,
+          "color": null
+        },
+        {
+          "first": 406,
+          "last": 657,
+          "color": null
+        },
+        {
+          "first": 658,
+          "last": 909,
+          "color": null
+        },
+        {
+          "first": 910,
+          "last": 1161,
+          "color": null
+        },
+        {
+          "first": 1162,
+          "last": 1413,
+          "color": null
+        },
+        {
+          "first": 1414,
+          "last": 1507,
+          "color": null
+        },
+        {
+          "first": 1508,
+          "last": 1628,
+          "color": null
+        },
+        {
+          "first": 1629,
+          "last": 1729,
+          "color": null
+        },
+        {
+          "first": 1730,
+          "last": 1902,
+          "color": null
+        },
+        {
+          "first": 1903,
+          "last": 2026,
+          "color": null
+        },
+        {
+          "first": 2027,
+          "last": 2193,
+          "color": null
+        },
+        {
+          "first": 2194,
+          "last": 2200,
+          "color": null
+        },
+        {
+          "first": 2201,
+          "last": 2373,
+          "color": null
+        },
+        {
+          "first": 2374,
+          "last": 2497,
+          "color": null
+        },
+        {
+          "first": 2498,
+          "last": 2664,
+          "color": null
+        },
+        {
+          "first": 2665,
+          "last": 2671,
+          "color": null
+        },
+        {
+          "first": 2672,
+          "last": 2783,
+          "color": null
+        },
+        {
+          "first": 2784,
+          "last": 2951,
+          "color": null
+        },
+        {
+          "first": 2952,
+          "last": 3119,
+          "color": null
+        },
+        {
+          "first": 3120,
+          "last": 3371,
+          "color": null
+        },
+        {
+          "first": 3372,
+          "last": 3623,
+          "color": null
+        },
+        {
+          "first": 3624,
+          "last": 3875,
+          "color": null
+        },
+        {
+          "first": 3876,
+          "last": 4127,
+          "color": null
+        },
+        {
+          "first": 4128,
+          "last": 4141,
+          "color": null
+        },
+        {
+          "first": 4142,
+          "last": 4155,
+          "color": null
+        },
+        {
+          "first": 4156,
+          "last": 4165,
+          "color": null
+        },
+        {
+          "first": 4166,
+          "last": 4169,
+          "color": null
+        },
+        {
+          "first": 4170,
+          "last": 4179,
+          "color": null
+        },
+        {
+          "first": 4180,
+          "last": 4183,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "bearing_flange_2",
+      "role": "bearing_flange",
+      "label": "Two-Bolt Bearing Backing Flange",
+      "stepName": "",
+      "translationMeters": [
+        -0.2944,
+        0,
+        0
+      ],
+      "tris": 1372,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 1,
+          "color": null
+        },
+        {
+          "first": 2,
+          "last": 85,
+          "color": null
+        },
+        {
+          "first": 86,
+          "last": 169,
+          "color": null
+        },
+        {
+          "first": 170,
+          "last": 253,
+          "color": null
+        },
+        {
+          "first": 254,
+          "last": 337,
+          "color": null
+        },
+        {
+          "first": 338,
+          "last": 425,
+          "color": null
+        },
+        {
+          "first": 426,
+          "last": 513,
+          "color": null
+        },
+        {
+          "first": 514,
+          "last": 601,
+          "color": null
+        },
+        {
+          "first": 602,
+          "last": 769,
+          "color": null
+        },
+        {
+          "first": 770,
+          "last": 857,
+          "color": null
+        },
+        {
+          "first": 858,
+          "last": 1025,
+          "color": null
+        },
+        {
+          "first": 1026,
+          "last": 1109,
+          "color": null
+        },
+        {
+          "first": 1110,
+          "last": 1193,
+          "color": null
+        },
+        {
+          "first": 1194,
+          "last": 1277,
+          "color": null
+        },
+        {
+          "first": 1278,
+          "last": 1361,
+          "color": null
+        },
+        {
+          "first": 1362,
+          "last": 1369,
+          "color": null
+        },
+        {
+          "first": 1370,
+          "last": 1371,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "bearing_housing_2",
+      "role": "bearing_housing",
+      "label": "Bearing Flanged Housing",
+      "stepName": "",
+      "translationMeters": [
+        -0.2944,
+        0,
+        0
+      ],
+      "tris": 3508,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 83,
+          "color": null
+        },
+        {
+          "first": 84,
+          "last": 167,
+          "color": null
+        },
+        {
+          "first": 168,
+          "last": 171,
+          "color": null
+        },
+        {
+          "first": 172,
+          "last": 177,
+          "color": null
+        },
+        {
+          "first": 178,
+          "last": 261,
+          "color": null
+        },
+        {
+          "first": 262,
+          "last": 345,
+          "color": null
+        },
+        {
+          "first": 346,
+          "last": 433,
+          "color": null
+        },
+        {
+          "first": 434,
+          "last": 1351,
+          "color": null
+        },
+        {
+          "first": 1352,
+          "last": 1519,
+          "color": null
+        },
+        {
+          "first": 1520,
+          "last": 1687,
+          "color": null
+        },
+        {
+          "first": 1688,
+          "last": 2613,
+          "color": null
+        },
+        {
+          "first": 2614,
+          "last": 2701,
+          "color": null
+        },
+        {
+          "first": 2702,
+          "last": 2869,
+          "color": null
+        },
+        {
+          "first": 2870,
+          "last": 2953,
+          "color": null
+        },
+        {
+          "first": 2954,
+          "last": 3121,
+          "color": null
+        },
+        {
+          "first": 3122,
+          "last": 3205,
+          "color": null
+        },
+        {
+          "first": 3206,
+          "last": 3230,
+          "color": null
+        },
+        {
+          "first": 3231,
+          "last": 3236,
+          "color": null
+        },
+        {
+          "first": 3237,
+          "last": 3324,
+          "color": null
+        },
+        {
+          "first": 3325,
+          "last": 3335,
+          "color": null
+        },
+        {
+          "first": 3336,
+          "last": 3339,
+          "color": null
+        },
+        {
+          "first": 3340,
+          "last": 3423,
+          "color": null
+        },
+        {
+          "first": 3424,
+          "last": 3507,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "set_screw_3",
+      "role": "set_screw",
+      "label": "Bearing Collar Set Screw",
+      "stepName": "",
+      "translationMeters": [
+        -0.3167,
+        0.022955,
+        0
+      ],
+      "tris": 894,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 36,
+          "color": null
+        },
+        {
+          "first": 37,
+          "last": 39,
+          "color": null
+        },
+        {
+          "first": 40,
+          "last": 62,
+          "color": null
+        },
+        {
+          "first": 63,
+          "last": 81,
+          "color": null
+        },
+        {
+          "first": 82,
+          "last": 127,
+          "color": null
+        },
+        {
+          "first": 128,
+          "last": 146,
+          "color": null
+        },
+        {
+          "first": 147,
+          "last": 165,
+          "color": null
+        },
+        {
+          "first": 166,
+          "last": 181,
+          "color": null
+        },
+        {
+          "first": 182,
+          "last": 197,
+          "color": null
+        },
+        {
+          "first": 198,
+          "last": 213,
+          "color": null
+        },
+        {
+          "first": 214,
+          "last": 220,
+          "color": null
+        },
+        {
+          "first": 221,
+          "last": 236,
+          "color": null
+        },
+        {
+          "first": 237,
+          "last": 252,
+          "color": null
+        },
+        {
+          "first": 253,
+          "last": 268,
+          "color": null
+        },
+        {
+          "first": 269,
+          "last": 284,
+          "color": null
+        },
+        {
+          "first": 285,
+          "last": 292,
+          "color": null
+        },
+        {
+          "first": 293,
+          "last": 339,
+          "color": null
+        },
+        {
+          "first": 340,
+          "last": 342,
+          "color": null
+        },
+        {
+          "first": 343,
+          "last": 345,
+          "color": null
+        },
+        {
+          "first": 346,
+          "last": 365,
+          "color": null
+        },
+        {
+          "first": 366,
+          "last": 402,
+          "color": null
+        },
+        {
+          "first": 403,
+          "last": 406,
+          "color": null
+        },
+        {
+          "first": 407,
+          "last": 409,
+          "color": null
+        },
+        {
+          "first": 410,
+          "last": 412,
+          "color": null
+        },
+        {
+          "first": 413,
+          "last": 415,
+          "color": null
+        },
+        {
+          "first": 416,
+          "last": 418,
+          "color": null
+        },
+        {
+          "first": 419,
+          "last": 421,
+          "color": null
+        },
+        {
+          "first": 422,
+          "last": 424,
+          "color": null
+        },
+        {
+          "first": 425,
+          "last": 583,
+          "color": null
+        },
+        {
+          "first": 584,
+          "last": 727,
+          "color": null
+        },
+        {
+          "first": 728,
+          "last": 893,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "set_screw_4",
+      "role": "set_screw",
+      "label": "Bearing Collar Set Screw",
+      "stepName": "",
+      "translationMeters": [
+        -0.3167,
+        -0.011516,
+        0.02001
+      ],
+      "tris": 894,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 36,
+          "color": null
+        },
+        {
+          "first": 37,
+          "last": 39,
+          "color": null
+        },
+        {
+          "first": 40,
+          "last": 62,
+          "color": null
+        },
+        {
+          "first": 63,
+          "last": 81,
+          "color": null
+        },
+        {
+          "first": 82,
+          "last": 127,
+          "color": null
+        },
+        {
+          "first": 128,
+          "last": 146,
+          "color": null
+        },
+        {
+          "first": 147,
+          "last": 165,
+          "color": null
+        },
+        {
+          "first": 166,
+          "last": 181,
+          "color": null
+        },
+        {
+          "first": 182,
+          "last": 197,
+          "color": null
+        },
+        {
+          "first": 198,
+          "last": 213,
+          "color": null
+        },
+        {
+          "first": 214,
+          "last": 220,
+          "color": null
+        },
+        {
+          "first": 221,
+          "last": 236,
+          "color": null
+        },
+        {
+          "first": 237,
+          "last": 252,
+          "color": null
+        },
+        {
+          "first": 253,
+          "last": 268,
+          "color": null
+        },
+        {
+          "first": 269,
+          "last": 284,
+          "color": null
+        },
+        {
+          "first": 285,
+          "last": 292,
+          "color": null
+        },
+        {
+          "first": 293,
+          "last": 339,
+          "color": null
+        },
+        {
+          "first": 340,
+          "last": 342,
+          "color": null
+        },
+        {
+          "first": 343,
+          "last": 345,
+          "color": null
+        },
+        {
+          "first": 346,
+          "last": 365,
+          "color": null
+        },
+        {
+          "first": 366,
+          "last": 402,
+          "color": null
+        },
+        {
+          "first": 403,
+          "last": 406,
+          "color": null
+        },
+        {
+          "first": 407,
+          "last": 409,
+          "color": null
+        },
+        {
+          "first": 410,
+          "last": 412,
+          "color": null
+        },
+        {
+          "first": 413,
+          "last": 415,
+          "color": null
+        },
+        {
+          "first": 416,
+          "last": 418,
+          "color": null
+        },
+        {
+          "first": 419,
+          "last": 421,
+          "color": null
+        },
+        {
+          "first": 422,
+          "last": 424,
+          "color": null
+        },
+        {
+          "first": 425,
+          "last": 583,
+          "color": null
+        },
+        {
+          "first": 584,
+          "last": 727,
+          "color": null
+        },
+        {
+          "first": 728,
+          "last": 893,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "insert_bearing_2",
+      "role": "insert_bearing",
+      "label": "Sealmaster 40mm Insert Bearing",
+      "stepName": "",
+      "translationMeters": [
+        -0.3,
+        0,
+        0
+      ],
+      "tris": 4184,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 16,
+          "color": null
+        },
+        {
+          "first": 17,
+          "last": 23,
+          "color": null
+        },
+        {
+          "first": 24,
+          "last": 40,
+          "color": null
+        },
+        {
+          "first": 41,
+          "last": 47,
+          "color": null
+        },
+        {
+          "first": 48,
+          "last": 63,
+          "color": null
+        },
+        {
+          "first": 64,
+          "last": 79,
+          "color": null
+        },
+        {
+          "first": 80,
+          "last": 95,
+          "color": null
+        },
+        {
+          "first": 96,
+          "last": 111,
+          "color": null
+        },
+        {
+          "first": 112,
+          "last": 127,
+          "color": null
+        },
+        {
+          "first": 128,
+          "last": 145,
+          "color": null
+        },
+        {
+          "first": 146,
+          "last": 161,
+          "color": null
+        },
+        {
+          "first": 162,
+          "last": 177,
+          "color": null
+        },
+        {
+          "first": 178,
+          "last": 193,
+          "color": null
+        },
+        {
+          "first": 194,
+          "last": 209,
+          "color": null
+        },
+        {
+          "first": 210,
+          "last": 225,
+          "color": null
+        },
+        {
+          "first": 226,
+          "last": 226,
+          "color": null
+        },
+        {
+          "first": 227,
+          "last": 242,
+          "color": null
+        },
+        {
+          "first": 243,
+          "last": 258,
+          "color": null
+        },
+        {
+          "first": 259,
+          "last": 274,
+          "color": null
+        },
+        {
+          "first": 275,
+          "last": 290,
+          "color": null
+        },
+        {
+          "first": 291,
+          "last": 306,
+          "color": null
+        },
+        {
+          "first": 307,
+          "last": 324,
+          "color": null
+        },
+        {
+          "first": 325,
+          "last": 340,
+          "color": null
+        },
+        {
+          "first": 341,
+          "last": 356,
+          "color": null
+        },
+        {
+          "first": 357,
+          "last": 372,
+          "color": null
+        },
+        {
+          "first": 373,
+          "last": 388,
+          "color": null
+        },
+        {
+          "first": 389,
+          "last": 404,
+          "color": null
+        },
+        {
+          "first": 405,
+          "last": 405,
+          "color": null
+        },
+        {
+          "first": 406,
+          "last": 657,
+          "color": null
+        },
+        {
+          "first": 658,
+          "last": 909,
+          "color": null
+        },
+        {
+          "first": 910,
+          "last": 1161,
+          "color": null
+        },
+        {
+          "first": 1162,
+          "last": 1413,
+          "color": null
+        },
+        {
+          "first": 1414,
+          "last": 1507,
+          "color": null
+        },
+        {
+          "first": 1508,
+          "last": 1628,
+          "color": null
+        },
+        {
+          "first": 1629,
+          "last": 1729,
+          "color": null
+        },
+        {
+          "first": 1730,
+          "last": 1902,
+          "color": null
+        },
+        {
+          "first": 1903,
+          "last": 2026,
+          "color": null
+        },
+        {
+          "first": 2027,
+          "last": 2193,
+          "color": null
+        },
+        {
+          "first": 2194,
+          "last": 2200,
+          "color": null
+        },
+        {
+          "first": 2201,
+          "last": 2373,
+          "color": null
+        },
+        {
+          "first": 2374,
+          "last": 2497,
+          "color": null
+        },
+        {
+          "first": 2498,
+          "last": 2664,
+          "color": null
+        },
+        {
+          "first": 2665,
+          "last": 2671,
+          "color": null
+        },
+        {
+          "first": 2672,
+          "last": 2783,
+          "color": null
+        },
+        {
+          "first": 2784,
+          "last": 2951,
+          "color": null
+        },
+        {
+          "first": 2952,
+          "last": 3119,
+          "color": null
+        },
+        {
+          "first": 3120,
+          "last": 3371,
+          "color": null
+        },
+        {
+          "first": 3372,
+          "last": 3623,
+          "color": null
+        },
+        {
+          "first": 3624,
+          "last": 3875,
+          "color": null
+        },
+        {
+          "first": 3876,
+          "last": 4127,
+          "color": null
+        },
+        {
+          "first": 4128,
+          "last": 4141,
+          "color": null
+        },
+        {
+          "first": 4142,
+          "last": 4155,
+          "color": null
+        },
+        {
+          "first": 4156,
+          "last": 4165,
+          "color": null
+        },
+        {
+          "first": 4166,
+          "last": 4169,
+          "color": null
+        },
+        {
+          "first": 4170,
+          "last": 4179,
+          "color": null
+        },
+        {
+          "first": 4180,
+          "last": 4183,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "machine_key_1",
+      "role": "machine_key",
+      "label": "96717A941 Rounded Machine Key",
+      "stepName": "96717A941_Rounded Machine Key_96717A941",
+      "translationMeters": [
+        -0.226992,
+        0.0207,
+        0
+      ],
+      "tris": 176,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 21,
+          "color": null
+        },
+        {
+          "first": 22,
+          "last": 43,
+          "color": null
+        },
+        {
+          "first": 44,
+          "last": 45,
+          "color": null
+        },
+        {
+          "first": 46,
+          "last": 87,
+          "color": null
+        },
+        {
+          "first": 88,
+          "last": 89,
+          "color": null
+        },
+        {
+          "first": 90,
+          "last": 132,
+          "color": null
+        },
+        {
+          "first": 133,
+          "last": 175,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "machine_key_2",
+      "role": "machine_key",
+      "label": "96717A941 Rounded Machine Key",
+      "stepName": "96717A941_Rounded Machine Key_96717A941",
+      "translationMeters": [
+        -0.392992,
+        0.0207,
+        0
+      ],
+      "tris": 176,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 21,
+          "color": null
+        },
+        {
+          "first": 22,
+          "last": 43,
+          "color": null
+        },
+        {
+          "first": 44,
+          "last": 45,
+          "color": null
+        },
+        {
+          "first": 46,
+          "last": 87,
+          "color": null
+        },
+        {
+          "first": 88,
+          "last": 89,
+          "color": null
+        },
+        {
+          "first": 90,
+          "last": 132,
+          "color": null
+        },
+        {
+          "first": 133,
+          "last": 175,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "machine_key_3",
+      "role": "machine_key",
+      "label": "96717A941 Rounded Machine Key",
+      "stepName": "96717A941_Rounded Machine Key_96717A941",
+      "translationMeters": [
+        0.227008,
+        0.0207,
+        0
+      ],
+      "tris": 176,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 21,
+          "color": null
+        },
+        {
+          "first": 22,
+          "last": 43,
+          "color": null
+        },
+        {
+          "first": 44,
+          "last": 45,
+          "color": null
+        },
+        {
+          "first": 46,
+          "last": 87,
+          "color": null
+        },
+        {
+          "first": 88,
+          "last": 89,
+          "color": null
+        },
+        {
+          "first": 90,
+          "last": 132,
+          "color": null
+        },
+        {
+          "first": 133,
+          "last": 175,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "machine_key_4",
+      "role": "machine_key",
+      "label": "96717A941 Rounded Machine Key",
+      "stepName": "96717A941_Rounded Machine Key_96717A941",
+      "translationMeters": [
+        0.393008,
+        0.0207,
+        0
+      ],
+      "tris": 176,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 21,
+          "color": null
+        },
+        {
+          "first": 22,
+          "last": 43,
+          "color": null
+        },
+        {
+          "first": 44,
+          "last": 45,
+          "color": null
+        },
+        {
+          "first": 46,
+          "last": 87,
+          "color": null
+        },
+        {
+          "first": 88,
+          "last": 89,
+          "color": null
+        },
+        {
+          "first": 90,
+          "last": 132,
+          "color": null
+        },
+        {
+          "first": 133,
+          "last": 175,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "wheel_hub_1",
+      "role": "wheel_hub",
+      "label": "40mm 4-Bolt Wheel Hub",
+      "stepName": "Hub_40mm",
+      "translationMeters": [
+        -0.399,
+        0,
+        0
+      ],
+      "tris": 2384,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 26,
+          "color": null
+        },
+        {
+          "first": 27,
+          "last": 53,
+          "color": null
+        },
+        {
+          "first": 54,
+          "last": 389,
+          "color": null
+        },
+        {
+          "first": 390,
+          "last": 417,
+          "color": null
+        },
+        {
+          "first": 418,
+          "last": 445,
+          "color": null
+        },
+        {
+          "first": 446,
+          "last": 473,
+          "color": null
+        },
+        {
+          "first": 474,
+          "last": 501,
+          "color": null
+        },
+        {
+          "first": 502,
+          "last": 585,
+          "color": null
+        },
+        {
+          "first": 586,
+          "last": 671,
+          "color": null
+        },
+        {
+          "first": 672,
+          "last": 777,
+          "color": null
+        },
+        {
+          "first": 778,
+          "last": 883,
+          "color": null
+        },
+        {
+          "first": 884,
+          "last": 1046,
+          "color": null
+        },
+        {
+          "first": 1047,
+          "last": 1132,
+          "color": null
+        },
+        {
+          "first": 1133,
+          "last": 1420,
+          "color": null
+        },
+        {
+          "first": 1421,
+          "last": 1708,
+          "color": null
+        },
+        {
+          "first": 1709,
+          "last": 1792,
+          "color": null
+        },
+        {
+          "first": 1793,
+          "last": 1820,
+          "color": null
+        },
+        {
+          "first": 1821,
+          "last": 1848,
+          "color": null
+        },
+        {
+          "first": 1849,
+          "last": 1876,
+          "color": null
+        },
+        {
+          "first": 1877,
+          "last": 1904,
+          "color": null
+        },
+        {
+          "first": 1905,
+          "last": 1906,
+          "color": null
+        },
+        {
+          "first": 1907,
+          "last": 1908,
+          "color": null
+        },
+        {
+          "first": 1909,
+          "last": 1982,
+          "color": null
+        },
+        {
+          "first": 1983,
+          "last": 1993,
+          "color": null
+        },
+        {
+          "first": 1994,
+          "last": 2329,
+          "color": null
+        },
+        {
+          "first": 2330,
+          "last": 2356,
+          "color": null
+        },
+        {
+          "first": 2357,
+          "last": 2383,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "wheel_hub_2",
+      "role": "wheel_hub",
+      "label": "40mm 4-Bolt Wheel Hub",
+      "stepName": "Hub_40mm",
+      "translationMeters": [
+        0.399,
+        0,
+        0
+      ],
+      "tris": 2384,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 26,
+          "color": null
+        },
+        {
+          "first": 27,
+          "last": 53,
+          "color": null
+        },
+        {
+          "first": 54,
+          "last": 389,
+          "color": null
+        },
+        {
+          "first": 390,
+          "last": 417,
+          "color": null
+        },
+        {
+          "first": 418,
+          "last": 445,
+          "color": null
+        },
+        {
+          "first": 446,
+          "last": 473,
+          "color": null
+        },
+        {
+          "first": 474,
+          "last": 501,
+          "color": null
+        },
+        {
+          "first": 502,
+          "last": 585,
+          "color": null
+        },
+        {
+          "first": 586,
+          "last": 671,
+          "color": null
+        },
+        {
+          "first": 672,
+          "last": 777,
+          "color": null
+        },
+        {
+          "first": 778,
+          "last": 883,
+          "color": null
+        },
+        {
+          "first": 884,
+          "last": 1046,
+          "color": null
+        },
+        {
+          "first": 1047,
+          "last": 1132,
+          "color": null
+        },
+        {
+          "first": 1133,
+          "last": 1420,
+          "color": null
+        },
+        {
+          "first": 1421,
+          "last": 1708,
+          "color": null
+        },
+        {
+          "first": 1709,
+          "last": 1792,
+          "color": null
+        },
+        {
+          "first": 1793,
+          "last": 1820,
+          "color": null
+        },
+        {
+          "first": 1821,
+          "last": 1848,
+          "color": null
+        },
+        {
+          "first": 1849,
+          "last": 1876,
+          "color": null
+        },
+        {
+          "first": 1877,
+          "last": 1904,
+          "color": null
+        },
+        {
+          "first": 1905,
+          "last": 1906,
+          "color": null
+        },
+        {
+          "first": 1907,
+          "last": 1908,
+          "color": null
+        },
+        {
+          "first": 1909,
+          "last": 1982,
+          "color": null
+        },
+        {
+          "first": 1983,
+          "last": 1993,
+          "color": null
+        },
+        {
+          "first": 1994,
+          "last": 2329,
+          "color": null
+        },
+        {
+          "first": 2330,
+          "last": 2356,
+          "color": null
+        },
+        {
+          "first": 2357,
+          "last": 2383,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "sprocket_hub_1",
+      "role": "sprocket_hub",
+      "label": "43T Sprocket Carrier Hub",
+      "stepName": "Sprocket_hub",
+      "translationMeters": [
+        -0.227,
+        0,
+        0
+      ],
+      "tris": 1516,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 31,
+          "color": null
+        },
+        {
+          "first": 32,
+          "last": 63,
+          "color": null
+        },
+        {
+          "first": 64,
+          "last": 95,
+          "color": null
+        },
+        {
+          "first": 96,
+          "last": 127,
+          "color": null
+        },
+        {
+          "first": 128,
+          "last": 211,
+          "color": null
+        },
+        {
+          "first": 212,
+          "last": 287,
+          "color": null
+        },
+        {
+          "first": 288,
+          "last": 371,
+          "color": null
+        },
+        {
+          "first": 372,
+          "last": 670,
+          "color": null
+        },
+        {
+          "first": 671,
+          "last": 833,
+          "color": null
+        },
+        {
+          "first": 834,
+          "last": 917,
+          "color": null
+        },
+        {
+          "first": 918,
+          "last": 993,
+          "color": null
+        },
+        {
+          "first": 994,
+          "last": 1297,
+          "color": null
+        },
+        {
+          "first": 1298,
+          "last": 1381,
+          "color": null
+        },
+        {
+          "first": 1382,
+          "last": 1413,
+          "color": null
+        },
+        {
+          "first": 1414,
+          "last": 1445,
+          "color": null
+        },
+        {
+          "first": 1446,
+          "last": 1477,
+          "color": null
+        },
+        {
+          "first": 1478,
+          "last": 1509,
+          "color": null
+        },
+        {
+          "first": 1510,
+          "last": 1511,
+          "color": null
+        },
+        {
+          "first": 1512,
+          "last": 1513,
+          "color": null
+        },
+        {
+          "first": 1514,
+          "last": 1515,
+          "color": null
+        }
+      ]
+    },
+    {
+      "nodeName": "brake_hub_1",
+      "role": "brake_hub",
+      "label": "Brake Rotor Hub",
+      "stepName": "Brake_hub",
+      "translationMeters": [
+        0.227,
+        0,
+        0
+      ],
+      "tris": 1744,
+      "brepFaces": [
+        {
+          "first": 0,
+          "last": 83,
+          "color": null
+        },
+        {
+          "first": 84,
+          "last": 167,
+          "color": null
+        },
+        {
+          "first": 168,
+          "last": 201,
+          "color": null
+        },
+        {
+          "first": 202,
+          "last": 235,
+          "color": null
+        },
+        {
+          "first": 236,
+          "last": 269,
+          "color": null
+        },
+        {
+          "first": 270,
+          "last": 345,
+          "color": null
+        },
+        {
+          "first": 346,
+          "last": 429,
+          "color": null
+        },
+        {
+          "first": 430,
+          "last": 592,
+          "color": null
+        },
+        {
+          "first": 593,
+          "last": 755,
+          "color": null
+        },
+        {
+          "first": 756,
+          "last": 839,
+          "color": null
+        },
+        {
+          "first": 840,
+          "last": 915,
+          "color": null
+        },
+        {
+          "first": 916,
+          "last": 949,
+          "color": null
+        },
+        {
+          "first": 950,
+          "last": 983,
+          "color": null
+        },
+        {
+          "first": 984,
+          "last": 1017,
+          "color": null
+        },
+        {
+          "first": 1018,
+          "last": 1101,
+          "color": null
+        },
+        {
+          "first": 1102,
+          "last": 1377,
+          "color": null
+        },
+        {
+          "first": 1378,
+          "last": 1653,
+          "color": null
+        },
+        {
+          "first": 1654,
+          "last": 1737,
+          "color": null
+        },
+        {
+          "first": 1738,
+          "last": 1739,
+          "color": null
+        },
+        {
+          "first": 1740,
+          "last": 1741,
+          "color": null
+        },
+        {
+          "first": 1742,
+          "last": 1743,
+          "color": null
+        }
+      ]
+    }
+  ]
+}

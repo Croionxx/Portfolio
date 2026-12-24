@@ -3,19 +3,21 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { HairlineCardMedia } from "@/components/hairline-card-media";
+import { HairlineHubFigure } from "@/components/hairline-hub-figure";
+import { PixelTrackIcon } from "@/components/pixel-micro-ui";
 import type {
   FilterCategory,
   ProjectCategory,
   ProjectEntry,
 } from "@/lib/projects";
-import { projects } from "@/lib/projects";
+import { LEDGER_ITEMS, projects } from "@/lib/projects";
 
 const FILTERS: FilterCategory[] = [
   "ALL",
   "THERMAL / CFD",
-  "CHASSIS & FEA",
+  "CHASSIS & CAD",
   "EMBEDDED & CONTROL",
-  "VISUALS",
+  "SCI-COMPUTING",
 ];
 
 function categoryDotClass(category: ProjectCategory) {
@@ -37,9 +39,16 @@ export function WorkShowcase() {
       : projects.filter((project) => project.category === filter);
 
   useEffect(() => {
-    if (selectedProject && dialogRef.current && !dialogRef.current.open) {
-      dialogRef.current.showModal();
+    const dialog = dialogRef.current;
+    if (selectedProject && dialog && !dialog.open) {
+      dialog.showModal();
     }
+    if (!selectedProject) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
   }, [selectedProject]);
 
   function handleOpenProject(
@@ -73,26 +82,6 @@ export function WorkShowcase() {
   function handleInspectInHero() {
     shouldScrollHeroOnCloseRef.current = true;
     dialogRef.current?.close();
-  }
-
-  function handleDialogKeyDown(e: React.KeyboardEvent<HTMLDialogElement>) {
-    if (e.key !== "Tab" || !dialogRef.current) return;
-    const focusable = Array.from(
-      dialogRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-    if (focusable.length === 0) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
   }
 
   return (
@@ -159,6 +148,7 @@ export function WorkShowcase() {
                         {project.index}
                       </span>
                       <span className="inline-flex items-center gap-2 font-mono text-[11px] text-ink-secondary">
+                        <PixelTrackIcon category={project.category} size={16} />
                         <span
                           aria-hidden="true"
                           className={`h-1.5 w-1.5 shrink-0 rounded-full ${categoryDotClass(
@@ -202,19 +192,63 @@ export function WorkShowcase() {
               </button>
           ))}
         </div>
+
+        <div className="mt-14 border-t border-hairline pt-10">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-mono text-[11px] tracking-wider text-ink-muted">
+              ENGINEERING LEDGER · ADDITIONAL BUILDS &amp; PROPOSALS
+            </p>
+            <p className="font-mono text-[11px] tabular-nums text-ink-muted">
+              {LEDGER_ITEMS.length} ENTRIES
+            </p>
+          </div>
+          <ul className="mt-4 divide-y divide-hairline border-y border-hairline">
+            {LEDGER_ITEMS.map((item) => (
+              <li
+                key={item.id}
+                className="grid grid-cols-1 gap-2 py-3.5 md:grid-cols-12 md:items-center md:gap-4"
+              >
+                <div className="md:col-span-4">
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-medium text-ink-primary underline decoration-hairline underline-offset-4 transition-colors duration-150 ease-hairline hover:text-ink-secondary"
+                    >
+                      {item.title}
+                    </a>
+                  ) : (
+                    <span className="text-sm font-medium text-ink-primary">
+                      {item.title}
+                    </span>
+                  )}
+                </div>
+                <div className="font-mono text-[11px] text-ink-secondary md:col-span-3">
+                  {item.status}
+                </div>
+                <div className="font-mono text-[11px] tabular-nums text-ink-primary md:col-span-2">
+                  {item.metric}
+                </div>
+                <div className="text-xs text-ink-secondary md:col-span-3">
+                  {item.summary}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <dialog
         ref={dialogRef}
         aria-labelledby="project-dialog-title"
         onClose={handleDialogClose}
-        onKeyDown={handleDialogKeyDown}
         onClick={(e) => {
           if (e.target === e.currentTarget) {
             e.currentTarget.close();
           }
         }}
-        className="m-auto w-[min(calc(100vw-2rem),42rem)] max-h-[85svh] overflow-y-auto rounded-card border border-hairline bg-surface p-0 text-ink-primary backdrop:bg-canvas/80"
+        className="m-auto w-[min(calc(100vw-2rem),42rem)] max-h-[85svh] overflow-y-auto overscroll-contain rounded-card border border-hairline bg-surface p-0 text-ink-primary backdrop:bg-canvas/80"
       >
         {selectedProject && (
           <div className="p-6 md:p-8">
@@ -223,6 +257,10 @@ export function WorkShowcase() {
                 <div className="flex items-center gap-3 font-mono text-[11px] text-ink-secondary">
                   <span className="tabular-nums">{selectedProject.index}</span>
                   <span className="inline-flex items-center gap-2">
+                    <PixelTrackIcon
+                      category={selectedProject.category}
+                      size={16}
+                    />
                     <span
                       aria-hidden="true"
                       className={`h-1.5 w-1.5 shrink-0 rounded-full ${categoryDotClass(
@@ -251,20 +289,76 @@ export function WorkShowcase() {
             </div>
 
             {selectedProject.cardImage && (
-              <div className="relative mt-5 aspect-[16/10] w-full overflow-hidden rounded-card border border-hairline bg-viewport">
-                <Image
-                  src={selectedProject.cardImage.src}
-                  alt={selectedProject.cardImage.alt}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 42rem"
-                  className="object-cover"
-                />
-              </div>
+              <figure className="mt-5">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-card border border-hairline bg-viewport">
+                  <Image
+                    src={selectedProject.cardImage.src}
+                    alt={selectedProject.cardImage.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 42rem"
+                    className="object-cover"
+                  />
+                </div>
+                {selectedProject.cardImage.caption && (
+                  <figcaption className="mt-2 font-mono text-[11px] text-ink-muted">
+                    {selectedProject.cardImage.caption}
+                  </figcaption>
+                )}
+              </figure>
             )}
 
-            <p className="mt-5 text-sm leading-6 text-ink-secondary">
-              {selectedProject.summary}
-            </p>
+            <dl className="mt-6 space-y-4 border-t border-hairline pt-5">
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                  Problem
+                </dt>
+                <dd className="mt-1 text-sm leading-6 text-ink-secondary">
+                  {selectedProject.problem}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                  Architecture
+                </dt>
+                <dd className="mt-1 text-sm leading-6 text-ink-secondary">
+                  {selectedProject.architecture}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                  Verification &amp; Limits
+                </dt>
+                <dd className="mt-1 text-sm leading-6 text-ink-secondary">
+                  {selectedProject.verification}
+                </dd>
+              </div>
+            </dl>
+
+            {selectedProject.bench.mode === "3d" && <HairlineHubFigure />}
+
+            {selectedProject.secondaryImages &&
+              selectedProject.secondaryImages.length > 0 && (
+                <div className="mt-6 space-y-4 border-t border-hairline pt-5">
+                  {selectedProject.secondaryImages.map((media) => (
+                    <figure key={media.src}>
+                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-card border border-hairline bg-viewport">
+                        <Image
+                          src={media.src}
+                          alt={media.alt}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 42rem"
+                          className="object-cover"
+                        />
+                      </div>
+                      {media.caption && (
+                        <figcaption className="mt-2 font-mono text-[11px] text-ink-muted">
+                          {media.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ))}
+                </div>
+              )}
 
             <ul className="mt-5 flex flex-wrap gap-2">
               {selectedProject.stack.map((item) => (
@@ -311,16 +405,12 @@ export function WorkShowcase() {
                     >
                       <a
                         href={link.href}
-                        aria-label={`${link.label}${link.verified ? "" : ", evidence pending"}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="text-ink-primary underline decoration-hairline underline-offset-4 transition-colors duration-150 ease-hairline hover:text-ink-secondary"
                       >
                         {link.label}
                       </a>
-                      {!link.verified && (
-                        <span className="rounded-pill border border-hairline bg-canvas px-2 py-0.5 text-[10px] text-ink-secondary">
-                          PENDING
-                        </span>
-                      )}
                     </li>
                   ))}
                 </ul>

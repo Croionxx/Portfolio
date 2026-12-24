@@ -1,0 +1,100 @@
+{
+  "stepFile": "/Users/mac/Documents/Axle/Axle_assem.STEP",
+  "unitScaleToMeters": 0.001,
+  "boundingSphereRadiusMeters": {
+    "min": 0.35,
+    "max": 0.60
+  },
+  "parts": [
+    {
+      "role": "axle_shaft",
+      "label": "Slotted Live/Dead Axle Shaft",
+      "dropInRuntime": false,
+      "material": "steel",
+      "dimsMm": [40.0, 40.0, 860.0],
+      "dimsToleranceMm": 2.5,
+      "volumeMm3": 543616.6,
+      "volumeTolerancePct": 5
+    },
+    {
+      "role": "wheel_hub",
+      "label": "40mm 4-Bolt Wheel Hub",
+      "dropInRuntime": false,
+      "material": "machined",
+      "dimsMm": [125.0, 125.0, 62.0],
+      "dimsToleranceMm": 2.5,
+      "volumeMm3": 213809.1,
+      "volumeTolerancePct": 5
+    },
+    {
+      "role": "brake_hub",
+      "label": "Brake Rotor Hub",
+      "dropInRuntime": false,
+      "material": "darkSteel",
+      "dimsMm": [110.0, 110.0, 57.0],
+      "dimsToleranceMm": 2.5,
+      "volumeMm3": 194297.2,
+      "volumeTolerancePct": 5
+    },
+    {
+      "role": "sprocket_hub",
+      "label": "43T Sprocket Carrier Hub",
+      "dropInRuntime": false,
+      "material": "machined",
+      "dimsMm": [120.0, 120.0, 50.0],
+      "dimsToleranceMm": 2.5,
+      "volumeMm3": 189702.8,
+      "volumeTolerancePct": 5
+    },
+    {
+      "role": "insert_bearing",
+      "label": "Sealmaster 40mm Insert Bearing",
+      "dropInRuntime": false,
+      "material": "polishedSteel",
+      "dimsMm": [52.4, 52.4, 49.2],
+      "dimsToleranceMm": 2.0,
+      "volumeMm3": 43571.2,
+      "volumeTolerancePct": 8
+    },
+    {
+      "role": "bearing_housing",
+      "label": "Bearing Flanged Housing",
+      "dropInRuntime": false,
+      "material": "matte",
+      "dimsMm": [80.0, 80.0, 28.59],
+      "dimsToleranceMm": 2.0,
+      "volumeMm3": 38140.8,
+      "volumeTolerancePct": 8
+    },
+    {
+      "role": "bearing_flange",
+      "label": "Two-Bolt Bearing Backing Flange",
+      "dropInRuntime": false,
+      "material": "darkSteel",
+      "dimsMm": [66.2, 66.2, 25.26],
+      "dimsToleranceMm": 2.0,
+      "volumeMm3": 32360.1,
+      "volumeTolerancePct": 8
+    },
+    {
+      "role": "machine_key",
+      "label": "96717A941 Rounded Machine Key",
+      "dropInRuntime": false,
+      "material": "steel",
+      "dimsMm": [12.0, 8.0, 49.96],
+      "dimsToleranceMm": 1.5,
+      "volumeMm3": 4544.6,
+      "volumeTolerancePct": 10
+    },
+    {
+      "role": "set_screw",
+      "label": "Bearing Collar Set Screw",
+      "dropInRuntime": true,
+      "material": "matte",
+      "dimsMm": [8.0, 7.5, 7.79],
+      "dimsToleranceMm": 2.5,
+      "volumeMm3": 181.1,
+      "volumeTolerancePct": 25
+    }
+  ]
+}

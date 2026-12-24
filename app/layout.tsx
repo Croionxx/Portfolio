@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -15,9 +16,35 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Engineering Portfolio",
+  metadataBase: new URL(siteConfig.siteUrl),
+  title: `${siteConfig.profile.name} — Engineering Portfolio`,
   description:
-    "Engineering projects in thermal simulation, chassis design, embedded control, and visualization.",
+    "Published First Author (Applied Thermal Engineering, Elsevier). Thermal CFD & ML surrogates, EV chassis/FEA, and deterministic embedded control.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: `${siteConfig.profile.name} — Engineering Portfolio`,
+    description:
+      "Published First Author (Applied Thermal Engineering, Elsevier). Thermal CFD & ML surrogates, EV chassis/FEA, and deterministic embedded control.",
+    images: [
+      {
+        url: "/og-preview.png",
+        width: 1200,
+        height: 630,
+        alt: "Puneeth D. Shetty — Thermal CFD, EV Structures, and Embedded Control",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.profile.name} — Engineering Portfolio`,
+    description:
+      "Published First Author (Applied Thermal Engineering, Elsevier). Thermal CFD & ML surrogates, EV chassis/FEA, and deterministic embedded control.",
+    images: ["/og-preview.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

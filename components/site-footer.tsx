@@ -1,10 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { siteConfig } from "@/lib/site";
 
 type CopyState = "idle" | "copied" | "unavailable";
+
+const emptySubscribe = () => () => {};
+
+function useIsMounted() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+}
 
 function fallbackCopy(text: string) {
   let textarea: HTMLTextAreaElement | null = null;
@@ -25,6 +35,8 @@ function fallbackCopy(text: string) {
 }
 
 export function SiteFooter() {
+  const mounted = useIsMounted();
+  const assembledEmail = mounted ? siteConfig.emailParts.join("@") : null;
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const resetTimerRef = useRef<number | null>(null);
 
@@ -38,19 +50,20 @@ export function SiteFooter() {
   );
 
   const copyEmail = async () => {
+    const email = assembledEmail ?? siteConfig.emailParts.join("@");
     if (resetTimerRef.current !== null) {
       window.clearTimeout(resetTimerRef.current);
     }
 
     try {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(siteConfig.email);
+        await navigator.clipboard.writeText(email);
         setCopyState("copied");
       } else {
-        setCopyState(fallbackCopy(siteConfig.email) ? "copied" : "unavailable");
+        setCopyState(fallbackCopy(email) ? "copied" : "unavailable");
       }
     } catch {
-      setCopyState(fallbackCopy(siteConfig.email) ? "copied" : "unavailable");
+      setCopyState(fallbackCopy(email) ? "copied" : "unavailable");
     }
 
     if (resetTimerRef.current !== null) {
@@ -72,9 +85,9 @@ export function SiteFooter() {
           <Link
             href="/"
             className="font-mono text-xs tracking-wider text-ink-primary"
-            aria-label="Puneeth portfolio home"
+            aria-label="Puneeth D. Shetty portfolio home"
           >
-            PUNEETH
+            PUNEETH D. SHETTY
           </Link>
           <p className="mt-1 font-mono text-[11px] text-ink-muted">
             {siteConfig.profile.tagline}
@@ -97,18 +110,27 @@ export function SiteFooter() {
           >
             LinkedIn
           </a>
-          <a
-            href={siteConfig.resumePath}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClass}
-          >
-            Resume.pdf
-          </a>
+          {siteConfig.resumePath && (
+            <a
+              href={siteConfig.resumePath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
+              Resume.pdf
+            </a>
+          )}
           <button
             type="button"
             onClick={copyEmail}
             aria-live="polite"
+            aria-label={
+              copyState === "copied"
+                ? "Copied"
+                : assembledEmail
+                  ? `Copy email ${assembledEmail}`
+                  : "Copy Email"
+            }
             className={`inline-flex items-center gap-2 rounded-pill border bg-surface px-3 py-2 font-mono text-[10px] transition-colors duration-150 ${
               copyState === "copied"
                 ? "border-cobalt text-ink-primary"
@@ -123,11 +145,15 @@ export function SiteFooter() {
                 className="h-1.5 w-1.5 rounded-full bg-cobalt"
               />
             )}
-            {copyState === "copied"
-              ? "Copied"
-              : copyState === "unavailable"
-                ? "Copy unavailable"
-                : "Copy Email"}
+            <span>
+              {copyState === "copied"
+                ? "Copied"
+                : copyState === "unavailable"
+                  ? "Copy unavailable"
+                  : assembledEmail
+                    ? `Copy Email · ${assembledEmail}`
+                    : "Copy Email"}
+            </span>
           </button>
         </div>
       </div>
