@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LEDGER_ITEMS, projects } from "@/lib/projects";
-import { siteConfig } from "@/lib/site";
+import { assetPath, siteConfig } from "@/lib/site";
 
 type CommandItem = {
   id: string;
@@ -46,15 +46,15 @@ export function CommandPalette({
       {
         id: "nav-hero",
         group: "NAVIGATION",
-        title: "00 / 3D CAD Hero Stage",
-        subtitle: "Dead-spindle hub interactive assembly",
+        title: "Home",
+        subtitle: "Heat plate and introduction",
         badge: "SECTION",
         run: () => scrollToId("top"),
       },
       {
         id: "nav-work",
         group: "NAVIGATION",
-        title: "01 / Selected Work",
+        title:  "Selected Work",
         subtitle: "Six engineering dossiers & filterable showcase",
         badge: "SECTION",
         run: () => scrollToId("work"),
@@ -62,15 +62,15 @@ export function CommandPalette({
       {
         id: "nav-publications",
         group: "NAVIGATION",
-        title: "02 / Publications & Research",
+        title:  "Publications & Research",
         subtitle: "Elsevier Applied Thermal Engineering & ASME IMECE-India",
         badge: "SECTION",
-        run: () => scrollToId("publications"),
+        run: () => scrollToId("research"),
       },
       {
         id: "nav-about",
         group: "NAVIGATION",
-        title: "03 / About & Credentials",
+        title:  "About & Credentials",
         subtitle: "NIT Calicut, IIT Madras, Team Unwired & core stack",
         badge: "SECTION",
         run: () => scrollToId("about"),
@@ -137,7 +137,7 @@ export function CommandPalette({
               run: () => {
                 onClose();
                 window.open(
-                  siteConfig.resumePath ?? "/Resume.pdf",
+                  assetPath(siteConfig.resumePath ?? "/Resume.pdf"),
                   "_blank",
                   "noopener,noreferrer",
                 );

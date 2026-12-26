@@ -1,5 +1,14 @@
 import facts from "@/data/facts.json";
 
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
+
+/** Prefix root-relative public/ paths for subpath deployments (e.g. GitHub Pages). */
+export function assetPath(path: string): string {
+  if (!path.startsWith("/") || path.startsWith("//") || !BASE_PATH) return path;
+  if (path === BASE_PATH || path.startsWith(`${BASE_PATH}/`)) return path;
+  return `${BASE_PATH}${path}`;
+}
+
 export type CompetitionResult = {
   event: string;
   rank: string;

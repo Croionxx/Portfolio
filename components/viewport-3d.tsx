@@ -9,6 +9,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { createAutomotivePbrBundle } from "@/lib/pbr-textures";
 import type { BenchMedia } from "@/lib/projects";
+import { assetPath } from "@/lib/site";
 
 type Viewport3DProps = {
   bench: Extract<BenchMedia, { mode: "3d" }>;
@@ -632,7 +633,7 @@ export function Viewport3D({
   const [userActivated3D, setUserActivated3D] = useState(false);
   const [posterFailed, setPosterFailed] = useState(false);
 
-  const currentGlbPath = atvcGlbPath ?? bench.glbPath;
+  const currentGlbPath = assetPath(atvcGlbPath ?? bench.glbPath);
   const isAtvcModel = Boolean(atvcGlbPath);
 
   useEffect(() => {
@@ -997,7 +998,7 @@ export function Viewport3D({
     };
 
     const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath("/draco/");
+    dracoLoader.setDecoderPath(assetPath("/draco/"));
     const gltfLoader = new GLTFLoader();
     gltfLoader.setDRACOLoader(dracoLoader);
     gltfLoader.load(
@@ -1502,10 +1503,10 @@ export function Viewport3D({
       {!posterFailed && bench.posterPath ? (
         <picture className="pointer-events-none absolute inset-0 block h-full w-full">
           {bench.mobilePosterPath && (
-            <source media="(max-width: 767px)" srcSet={bench.mobilePosterPath} />
+            <source media="(max-width: 767px)" srcSet={assetPath(bench.mobilePosterPath)} />
           )}
           <img
-            src={bench.posterPath}
+            src={assetPath(bench.posterPath)}
             alt="ATVC electric Baja vehicle CAD poster"
             fetchPriority="high"
             decoding="sync"

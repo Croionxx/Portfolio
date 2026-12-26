@@ -1,12 +1,10 @@
 "use client";
 
-import { useRef } from "react";
-import { PixelLed } from "@/components/pixel-micro-ui";
+import { useEffect, useRef, useState } from "react";
 import { Viewport3D } from "@/components/viewport-3d";
-import facts from "@/data/facts.json";
 import type { BenchMedia } from "@/lib/projects";
 import { projects } from "@/lib/projects";
-import { COMPETITION_RESULTS, siteConfig } from "@/lib/site";
+import { assetPath } from "@/lib/site";
 
 function getFlagship3DBench(): Extract<BenchMedia, { mode: "3d" }> {
   const defaultHero = projects.find(
@@ -23,46 +21,45 @@ function getFlagship3DBench(): Extract<BenchMedia, { mode: "3d" }> {
 }
 
 const flagshipBench = getFlagship3DBench();
-const ATVC_GLB_PATH = "/models/atvc-full-vehicle.glb";
-
-const HERO_TELEMETRY = [
-  {
-    label: "CFD SURROGATE",
-    value: `${facts.projects["01"].metrics.speedup}`,
-    accent: "thermal" as const,
-  },
-  {
-    label: "VEHICLE MODEL",
-    value: facts.projects["02"].metrics.dof,
-    accent: "default" as const,
-  },
-  {
-    label: "CONTROL LOOP",
-    value: facts.projects["03"].metrics.loopHz,
-    accent: "default" as const,
-  },
-];
 
 export function HeroStage() {
   const trackRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
-  const { profile } = siteConfig;
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const update = () => {
+      const el = trackRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const scrollable = Math.max(el.offsetHeight - window.innerHeight, 1);
+      const pct = Math.min(1, Math.max(0, -rect.top / scrollable));
+      setProgress(pct);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   return (
     <section
-      id="hero"
       ref={trackRef}
-      aria-label="Flagship 3D showcase"
-      className="relative w-full [@media(min-width:768px)_and_(pointer:fine)]:h-[220vh]"
+      id="hub"
+      aria-label="Full Baja vehicle in 3D"
+      className="stage relative w-full [@media(min-width:768px)_and_(pointer:fine)]:h-[200vh]"
     >
       <div
         ref={stickyRef}
-        className="sticky top-14 h-[calc(100svh-56px)] min-h-[540px] w-full overflow-hidden bg-canvas"
+        className="sticky top-14 h-[68svh] min-h-[480px] w-full overflow-hidden bg-canvas md:h-[calc(100svh-56px)]"
       >
         <div className="absolute inset-0">
           <Viewport3D
             bench={flagshipBench}
-            atvcGlbPath={ATVC_GLB_PATH}
+            atvcGlbPath={assetPath("/models/atvc-full-vehicle.glb")}
             trackRef={trackRef}
             stickyRef={stickyRef}
             unframed
@@ -71,63 +68,43 @@ export function HeroStage() {
 
         <div
           data-hero-overlay
-          className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-5 py-8 md:px-10"
+          className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-5 py-7 md:px-10"
         >
-          <div className="hero-stagger-1 flex flex-col items-start gap-2.5 md:mt-5">
-            <p className="max-w-[calc(100%-9.5rem)] font-mono text-[11px] tracking-wider text-ink-muted md:max-w-none">
-              00 / {profile.institution} · {profile.status}
+          <div className="md:pt-4">
+            <p className="font-mono text-[11px] tracking-wider text-ink-muted">
+              INTERACTIVE CAD · 12 SEMANTIC SUBSYSTEMS
             </p>
-            <div className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-surface/95 px-3 py-1 font-mono text-[10px] text-ink-secondary">
-              <PixelLed tone="cobalt" />
-              <span>{profile.heroLead}</span>
-            </div>
-            {COMPETITION_RESULTS && COMPETITION_RESULTS.length > 0 && (
-              <div className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-surface/95 px-3 py-1 font-mono text-[10px] text-ink-secondary">
-                <span>
-                  {COMPETITION_RESULTS.map(
-                    (item) => `${item.event} · ${item.rank}`,
-                  ).join(" | ")}
-                </span>
-              </div>
-            )}
+            <h2 className="mt-1.5 text-4xl font-extrabold md:text-6xl">
+              The full vehicle
+            </h2>
+            <p className="mt-2.5 max-w-sm text-sm leading-6 text-ink-secondary md:text-base">
+              Our electric Baja vehicle in 3D, built directly from production CAD. Scroll or orbit to inspect the chassis and packaging.
+            </p>
           </div>
 
-          <div className="flex flex-col gap-5">
-            <div className="hero-stagger-2">
-              <h1 className="text-[clamp(2.5rem,7vw,5.5rem)] font-medium leading-[0.94] tracking-tight text-ink-primary">
-                {profile.name.toUpperCase()}
-              </h1>
-              <p className="mt-3 text-sm text-ink-secondary md:text-base">
-                {profile.tagline}
-              </p>
-            </div>
-
-            <div className="hero-stagger-3 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-hairline/80 pt-4 md:max-w-xl">
-              {HERO_TELEMETRY.map((item) => (
-                <div key={item.label} className="flex items-baseline gap-2">
-                  <span className="font-mono text-[10px] tracking-wider text-ink-muted">
-                    {item.label}
-                  </span>
-                  <span
-                    className={`font-mono text-xs tabular-nums ${
-                      item.accent === "thermal"
-                        ? "text-thermal"
-                        : "text-ink-primary"
-                    }`}
-                  >
-                    {item.value}
-                  </span>
-                </div>
-              ))}
-
-              <div className="hidden items-center gap-2 border-l border-hairline pl-5 font-mono text-[10px] tracking-wider text-ink-muted lg:inline-flex">
-                <span
-                  aria-hidden="true"
-                  className="scroll-cue-dot inline-block h-1.5 w-1.5 rounded-full bg-cobalt"
+          {/* Scroll progress bar + quick skip cue so desktop visitors never feel trapped */}
+          <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-4">
+            <div className="hidden items-center gap-3 md:flex">
+              <span className="font-mono text-[10px] tracking-wider text-ink-muted">
+                INSPECT
+              </span>
+              <div className="h-1 w-32 overflow-hidden rounded-full bg-white/15">
+                <div
+                  className="h-full rounded-full bg-[#f97316] transition-[width] duration-75"
+                  style={{ width: `${Math.round(progress * 100)}%` }}
                 />
-                <span>SCROLL FOR AERO &amp; CHASSIS</span>
               </div>
+              <span className="font-mono text-[10px] tabular-nums text-ink-muted">
+                {Math.round(progress * 100)}%
+              </span>
             </div>
+
+            <a
+              href="#about"
+              className="rounded-pill border border-white/20 bg-[#0b0c0e]/75 px-3.5 py-1.5 font-mono text-[11px] text-ink-secondary backdrop-blur-xs transition-colors hover:border-white/50 hover:text-white"
+            >
+              Skip to About ↓
+            </a>
           </div>
         </div>
       </div>

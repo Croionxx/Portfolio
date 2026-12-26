@@ -1,65 +1,40 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import { AboutSection } from "@/components/about-section";
+import { useEffect, useState } from "react";
 import { CommandPalette } from "@/components/command-palette";
+import { Reveal } from "@/components/reveal";
+import { HeatHero } from "@/components/heat-hero";
 import { HeroStage } from "@/components/hero-stage";
-import { PublicationsSection } from "@/components/publications-section";
+import { ResearchSection } from "@/components/research-section";
 import { SiteFooter } from "@/components/site-footer";
 import { TopNav } from "@/components/top-nav";
 import { WorkShowcase } from "@/components/work-showcase";
 
 export function PortfolioShell() {
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [externalOpenProjectId, setExternalOpenProjectId] = useState<
-    string | null
-  >(null);
-
+  const [open, setOpen] = useState(false);
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPaletteOpen((prev) => !prev);
+        setOpen((v) => !v);
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
-
-  const handleOpenCommandPalette = useCallback(() => {
-    setPaletteOpen(true);
-  }, []);
-
-  const handleCloseCommandPalette = useCallback(() => {
-    setPaletteOpen(false);
-  }, []);
-
-  const handleOpenProjectFromPalette = useCallback((projectId: string) => {
-    setExternalOpenProjectId(projectId);
-  }, []);
-
-  const handleExternalOpenHandled = useCallback(() => {
-    setExternalOpenProjectId(null);
-  }, []);
-
   return (
     <>
-      <TopNav onOpenCommandPalette={handleOpenCommandPalette} />
+      <TopNav onSearch={() => setOpen(true)} />
       <main>
+        <HeatHero />
+        <WorkShowcase />
+        <Reveal><ResearchSection /></Reveal>
         <HeroStage />
-        <WorkShowcase
-          externalOpenProjectId={externalOpenProjectId}
-          onExternalOpenHandled={handleExternalOpenHandled}
-        />
-        <PublicationsSection />
         <AboutSection />
       </main>
-      <SiteFooter onOpenCommandPalette={handleOpenCommandPalette} />
-      <CommandPalette
-        open={paletteOpen}
-        onClose={handleCloseCommandPalette}
-        onOpenProject={handleOpenProjectFromPalette}
-      />
+      <SiteFooter />
+      <CommandPalette open={open} onClose={() => setOpen(false)} onOpenProject={(id) => { setOpen(false); window.location.hash = `project/${id}`; }} />
     </>
   );
 }

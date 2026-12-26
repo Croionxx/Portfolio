@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { siteConfig } from "@/lib/site";
+import { assetPath, siteConfig } from "@/lib/site";
 
 type CopyState = "idle" | "copied" | "unavailable";
 
@@ -34,11 +34,7 @@ function fallbackCopy(text: string) {
   }
 }
 
-type SiteFooterProps = {
-  onOpenCommandPalette?: () => void;
-};
-
-export function SiteFooter({ onOpenCommandPalette }: SiteFooterProps) {
+export function SiteFooter() {
   const mounted = useIsMounted();
   const assembledEmail = mounted ? siteConfig.emailParts.join("@") : null;
   const [copyState, setCopyState] = useState<CopyState>("idle");
@@ -79,18 +75,17 @@ export function SiteFooter({ onOpenCommandPalette }: SiteFooterProps) {
     );
   };
 
-  const scrollToTop = () => {
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
-  };
-
   const linkClass =
     "font-mono text-xs text-ink-secondary transition-colors duration-150 ease-hairline hover:text-ink-primary";
 
   return (
-    <footer className="border-t border-hairline bg-canvas">
+    <footer id="contact" className="stage border-t border-hairline">
+      <div className="mx-auto max-w-[1440px] px-5 pt-16 md:px-8 md:pt-28">
+        <h2 className="max-w-3xl text-3xl font-bold md:text-7xl">Get in touch</h2>
+        <p className="mt-4 text-ink-secondary">
+          Open for 2027 engineering internships and scoped R&amp;D collaborations.
+        </p>
+      </div>
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-8 md:flex-row md:items-center md:justify-between md:px-8">
         <div>
           <Link
@@ -123,12 +118,20 @@ export function SiteFooter({ onOpenCommandPalette }: SiteFooterProps) {
           </a>
           {siteConfig.resumePath && (
             <a
-              href={siteConfig.resumePath}
+              href={assetPath(siteConfig.resumePath)}
               target="_blank"
               rel="noopener noreferrer"
               className={linkClass}
             >
               Resume.pdf
+            </a>
+          )}
+          {assembledEmail && (
+            <a
+              href={`mailto:${assembledEmail}`}
+              className="inline-flex items-center gap-2 rounded-pill bg-ink-primary px-3.5 py-2 font-mono text-[11px] font-medium text-canvas transition-opacity hover:opacity-90"
+            >
+              Email · {assembledEmail}
             </a>
           )}
           <button
@@ -147,7 +150,7 @@ export function SiteFooter({ onOpenCommandPalette }: SiteFooterProps) {
                 ? "border-cobalt text-ink-primary"
                 : copyState === "unavailable"
                   ? "border-hairline text-ink-secondary"
-                  : "border-hairline text-ink-secondary hover:border-hairline-strong hover:text-ink-primary"
+                  : "border-hairline text-ink-secondary hover:text-ink-primary"
             }`}
           >
             {copyState === "copied" && (
@@ -161,29 +164,8 @@ export function SiteFooter({ onOpenCommandPalette }: SiteFooterProps) {
                 ? "Copied"
                 : copyState === "unavailable"
                   ? "Copy unavailable"
-                  : assembledEmail
-                    ? `Copy Email · ${assembledEmail}`
-                    : "Copy Email"}
+                  : "Copy Email"}
             </span>
-          </button>
-
-          {onOpenCommandPalette && (
-            <button
-              type="button"
-              onClick={onOpenCommandPalette}
-              className="hidden rounded-pill border border-hairline bg-surface px-2.5 py-2 font-mono text-[10px] text-ink-muted transition-colors duration-150 hover:border-cobalt hover:text-ink-primary sm:inline-flex"
-            >
-              ⌘K
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={scrollToTop}
-            aria-label="Scroll back to top"
-            className="rounded-pill border border-hairline bg-surface px-2.5 py-2 font-mono text-[10px] text-ink-secondary transition-colors duration-150 hover:border-hairline-strong hover:text-ink-primary"
-          >
-            TOP ↑
           </button>
         </div>
       </div>

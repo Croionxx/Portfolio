@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const archivo = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-space-grotesk",
+  variable: "--font-archivo",
 });
 
 const jetBrainsMono = JetBrains_Mono({
@@ -15,23 +14,26 @@ const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
+const canonicalUrl = `${siteConfig.siteUrl.replace(/\/+$/, "")}/`;
+const ogImageUrl = `${canonicalUrl}og-preview.png`;
+
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.siteUrl),
+  metadataBase: new URL(canonicalUrl),
   title: `${siteConfig.profile.name} — Engineering Portfolio`,
   description:
     "Published First Author (Applied Thermal Engineering, Elsevier). Thermal CFD & ML surrogates, EV chassis/FEA, and deterministic embedded control.",
   alternates: {
-    canonical: "/",
+    canonical: canonicalUrl,
   },
   openGraph: {
     type: "website",
-    url: "/",
+    url: canonicalUrl,
     title: `${siteConfig.profile.name} — Engineering Portfolio`,
     description:
       "Published First Author (Applied Thermal Engineering, Elsevier). Thermal CFD & ML surrogates, EV chassis/FEA, and deterministic embedded control.",
     images: [
       {
-        url: "/og-preview.png",
+        url: ogImageUrl,
         width: 1200,
         height: 630,
         alt: "Puneeth D. Shetty — Thermal CFD, EV Structures, and Embedded Control",
@@ -43,7 +45,7 @@ export const metadata: Metadata = {
     title: `${siteConfig.profile.name} — Engineering Portfolio`,
     description:
       "Published First Author (Applied Thermal Engineering, Elsevier). Thermal CFD & ML surrogates, EV chassis/FEA, and deterministic embedded control.",
-    images: ["/og-preview.png"],
+    images: [ogImageUrl],
   },
 };
 
@@ -51,9 +53,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} dark antialiased`}
+      className={`${archivo.variable} ${jetBrainsMono.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <a href="#work" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-surface focus:p-3">Go to projects</a>
+        {children}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org", "@type": "Person", name: siteConfig.profile.name,
+          url: siteConfig.siteUrl, sameAs: [siteConfig.githubUrl, siteConfig.linkedinUrl],
+          alumniOf: ["National Institute of Technology Calicut", "Indian Institute of Technology Madras"],
+        }) }} />
+      </body>
     </html>
   );
 }

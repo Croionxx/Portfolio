@@ -1,21 +1,19 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-canvas: #0b0c0e;
-  --color-surface: #121418;
-  --color-surface-elevated: #171a21;
+@theme {
+  --color-canvas: #ffffff;
+  --color-surface: #f3f4fb;
   --color-viewport: #0e1015;
-  --color-hairline: #23262f;
-  --color-hairline-strong: #323745;
+  --color-hairline: #d5d7ea;
 
-  --color-ink-primary: #f2f4f8;
-  --color-ink-secondary: #8a91a0;
-  --color-ink-muted: #757c8c;
+  --color-ink-primary: #141033;
+  --color-ink-secondary: #474368;
+  --color-ink-muted: #5d5a7c;
 
   --color-cobalt: #225bff;
-  --color-thermal: #f97316;
+  --color-thermal: #b83c0a;
 
-  --font-sans: var(--font-space-grotesk);
+  --font-sans: var(--font-archivo);
   --font-mono: var(--font-jetbrains-mono);
 
   --radius-card: 8px;
@@ -25,8 +23,6 @@
 
 html {
   scrollbar-gutter: stable;
-  scroll-behavior: smooth;
-  color-scheme: dark;
 }
 
 html,
@@ -35,77 +31,11 @@ body {
   @apply bg-canvas text-ink-primary font-sans;
 }
 
-::selection {
-  background-color: #225bff;
-  color: #f2f4f8;
-}
-
 :focus-visible {
   outline: 2px solid var(--color-cobalt);
   outline-offset: 2px;
 }
 
-/* Precision hairline architectural dot matrix (subtle, monochrome, zero gradients) */
-.bg-cad-dots {
-  background-image: radial-gradient(#23262f 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* Scroll-triggered hairline reveal */
-.reveal-item {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
-  transition:
-    opacity 420ms var(--ease-hairline),
-    transform 420ms var(--ease-hairline);
-}
-
-.reveal-item[data-revealed="true"] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
-/* Hero typographic entrance */
-@keyframes hero-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.hero-stagger-1 {
-  animation: hero-enter 480ms var(--ease-hairline) both;
-}
-
-.hero-stagger-2 {
-  animation: hero-enter 540ms var(--ease-hairline) 90ms both;
-}
-
-.hero-stagger-3 {
-  animation: hero-enter 580ms var(--ease-hairline) 170ms both;
-}
-
-/* Native dialog precision entrance */
-@keyframes dialog-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-dialog[open] {
-  animation: dialog-enter 220ms var(--ease-hairline) both;
-}
-
-/* Pixel LED pulse */
 @keyframes pixel-led-pulse {
   0%,
   75% {
@@ -121,97 +51,14 @@ dialog[open] {
   animation: pixel-led-pulse 2.4s steps(1) infinite;
 }
 
-/* Control-loop signal dash flow for ESP32-C3 schematic */
-@keyframes signal-flow {
-  from {
-    stroke-dashoffset: 32;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.signal-flow-line {
-  animation: signal-flow 1.4s linear infinite;
-}
-
-/* Scroll cue hairline tick */
-@keyframes scroll-cue-pulse {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0.45;
-  }
-  50% {
-    transform: translate3d(0, 5px, 0);
-    opacity: 1;
-  }
-}
-
-.scroll-cue-dot {
-  animation: scroll-cue-pulse 1.8s var(--ease-hairline) infinite;
-}
-
-/* Custom range input for 3D explode scrubber */
-input[type="range"].cad-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-input[type="range"].cad-slider::-webkit-slider-runnable-track {
-  height: 2px;
-  background: #23262f;
-}
-
-input[type="range"].cad-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 10px;
-  height: 10px;
-  margin-top: -4px;
-  border-radius: 9999px;
-  background: #225bff;
-  border: 1px solid #f2f4f8;
-}
-
-input[type="range"].cad-slider::-moz-range-track {
-  height: 2px;
-  background: #23262f;
-}
-
-input[type="range"].cad-slider::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border-radius: 9999px;
-  background: #225bff;
-  border: 1px solid #f2f4f8;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .pixel-led,
-  .signal-flow-line,
-  .scroll-cue-dot,
-  .hero-stagger-1,
-  .hero-stagger-2,
-  .hero-stagger-3,
-  dialog[open] {
-    animation: none !important;
-  }
-
   .pixel-led {
+    animation: none !important;
     opacity: 1;
-  }
-
-  .reveal-item {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
   }
 
   *,
@@ -222,3 +69,21 @@ input[type="range"].cad-slider::-moz-range-thumb {
     transition-duration: 0.01ms !important;
   }
 }
+
+h1, h2 { letter-spacing: -0.03em; text-wrap: balance; }
+section[id] { scroll-margin-top: 56px; }
+.stage {
+  color-scheme: dark; color: #f2f4f8; background-color: #0b0c0e;
+  --color-canvas: #0b0c0e; --color-surface: #121418; --color-hairline: #2a2e3a;
+  --color-ink-primary: #f2f4f8; --color-ink-secondary: #a0a7b6; --color-ink-muted: #8a91a0; --color-thermal: #f97316;
+}
+.tile {
+  --color-ink-primary: #141033; --color-ink-secondary: #141033; --color-hairline: #14103344; --color-thermal: #141033;
+  color: #141033; border: 2px solid #141033; border-radius: 22px;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.tile:hover, .tile:focus-visible { transform: translateY(-4px); box-shadow: 0 12px 28px -10px rgba(20, 16, 51, 0.22); }
+
+.reveal-item { opacity: 0; transform: translateY(14px); transition: opacity .42s ease, transform .42s ease; }
+.reveal-item[data-revealed="true"] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal-item { opacity: 1; transform: none; transition: none; } }
